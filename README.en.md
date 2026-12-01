@@ -12,6 +12,29 @@ PID control of a 220 V, 400 W band (coil) heater with an Arduino Nano.
 
 The detailed documents (assembly guide, pin map, drawings) are in Korean. This page covers what is needed to build the firmware and run the logger.
 
+## Installing the logger (Windows)
+
+<!-- On a new release, update the links and the numbers (version, size) in this section. -->
+**[Download Band-Heater-Logger-1.5-windows-x64-setup.exe](https://github.com/jongsu-king/band-heater-pid/releases/download/v1.5/Band-Heater-Logger-1.5-windows-x64-setup.exe)** (version 1.5, 11.8 MiB, Windows 10 or 11, 64-bit)
+
+The link downloads the installer directly. Python and uv are not needed.
+
+1. Double-click the file. It is not code-signed, so "Windows protected your PC" (SmartScreen) appears. Choose `More info` → `Run anyway`.
+2. Choose "Current user" (recommended) and accept the licence (MIT). Leave the rest at the defaults and click `Install`. Administrator rights are not needed.
+3. On the last page, leave "Launch" ticked and click `Finish` to start the program. Later, start it from the Start menu: `Band Heater PID Logger` (`밴드 히터 PID 기록` on Korean Windows).
+4. Plug in the board; the program finds the port itself and starts recording. Without a board, click `Practice mode` in the left panel to try the screen.
+
+The screen starts in Korean; choose English in the language box at the top right. Start the program before starting a run, because opening the port resets the Nano.
+
+| More | Where |
+|---|---|
+| Steps, what gets installed, uninstalling, troubleshooting | [docs/INSTALL.en.md](docs/INSTALL.en.md) |
+| SHA-256 of the download | [SHA256SUMS.txt](https://github.com/jongsu-king/band-heater-pid/releases/download/v1.5/SHA256SUMS.txt); how to check it: [Checking the download](docs/INSTALL.en.md#checking-the-download) |
+| Release notes and other versions | [Releases](https://github.com/jongsu-king/band-heater-pid/releases) |
+| macOS | No installer. Run it with `uv run heater_app.py`, see [Logger](#logger) below |
+
+The installer was built on a GitHub Actions Windows runner and checked there: install, self-test with the virtual board, uninstall. It has not yet been clicked through by a person on a real Windows PC, and not tried with the real board (COM port).
+
 ## Status
 
 | Item | Status |

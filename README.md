@@ -10,6 +10,29 @@
 - 표시: 1602 I2C LCD 3개 (0x27 제어, 0x26 열전대 4개, 0x25 220V 상태), 버튼 4개
 - PC: 시리얼 기록 프로그램 (CSV 저장, 실시간 차트, 통계와 응답 지표, 분석 차트, 시정수 피팅, 온도 프로그램 운전, PC 경보, 지난 기록 비교, 보고서. 한국어·영어 화면)
 
+## 기록 프로그램 설치 (윈도우)
+
+<!-- 새 버전을 낼 때 이 절의 링크와 숫자(버전, 크기)를 고친다. -->
+**[Band-Heater-Logger-1.5-windows-x64-setup.exe 받기](https://github.com/jongsu-king/band-heater-pid/releases/download/v1.5/Band-Heater-Logger-1.5-windows-x64-setup.exe)** (버전 1.5, 11.8 MiB, 윈도우 10·11 64비트)
+
+링크를 누르면 설치 파일을 바로 받는다. 파이썬이나 uv는 필요 없다.
+
+1. 받은 파일을 두 번 누른다. 서명하지 않은 파일이라 "Windows의 PC 보호" 창이 뜬다. `추가 정보` → `실행`을 누른다.
+2. 설치 대상은 "지금 사용자용"(권장)을 고르고 사용권 계약(MIT)에 동의한다. 나머지는 기본값으로 넘기고 `설치`를 누른다. 관리자 권한은 필요 없다.
+3. 끝 화면에서 "프로그램 실행" 표시를 둔 채 `마침`을 누르면 바로 켜진다. 다음부터는 시작 메뉴의 `밴드 히터 PID 기록`(영어 윈도우에서는 `Band Heater PID Logger`)으로 켠다.
+4. 보드를 USB로 연결하면 포트를 스스로 찾아 기록한다. 보드가 없으면 왼쪽 패널의 `연습 모드`로 화면을 써 볼 수 있다.
+
+포트를 열면 나노가 리셋되므로 프로그램을 먼저 켜고 운전을 시작한다.
+
+| 더 볼 것 | 어디 |
+|---|---|
+| 설치 순서, 설치되는 것, 제거, 문제 해결 | [docs/INSTALL.md](docs/INSTALL.md) |
+| 받은 파일의 SHA-256 | [SHA256SUMS.txt](https://github.com/jongsu-king/band-heater-pid/releases/download/v1.5/SHA256SUMS.txt), 확인 방법은 [받은 파일 확인](docs/INSTALL.md#받은-파일-확인) |
+| 릴리스 설명과 다른 버전 | [릴리스](https://github.com/jongsu-king/band-heater-pid/releases) |
+| 맥 | 설치 파일이 없다. 아래 [기록 프로그램](#기록-프로그램)의 `uv run heater_app.py`로 실행한다 |
+
+이 설치 파일은 GitHub Actions의 윈도우 러너에서 빌드, 설치, 가상 보드 자동 점검, 제거까지 확인했다. 실제 윈도우 PC에서 설치 화면을 눌러 본 것과 실물 보드(COM 포트) 연결은 아직 확인하지 않았다.
+
 ## 상태
 
 | 항목 | 상태 |
