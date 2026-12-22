@@ -6,22 +6,25 @@
 <title>밴드히터 전체 핀맵</title>
 <style>
 :root { --bg:#FFFFFF; --p:#1F1E1D; --s:#5F5E5A; --t:#888780; --surf:#F7F6F2; --bord:#B4B2A9;
-  --am-f:#FAEEDA; --am-s:#854F0B; --am-t:#633806; --co-f:#FAECE7; --co-s:#993C1D; --co-t:#712B13; --gr-f:#F1EFE8; --gr-s:#5F5E5A; --gr-t:#444441; }
+  --am-f:#FAEEDA; --am-s:#854F0B; --am-t:#633806; --co-f:#FAECE7; --co-s:#993C1D; --co-t:#712B13; --gr-f:#F1EFE8; --gr-s:#5F5E5A; --gr-t:#444441; --hv-f:#9E2B1C; --hv-t:#FFFFFF; }
 @media (prefers-color-scheme: dark) { :root { --bg:#1F1E1D; --p:#F1EFE8; --s:#B4B2A9; --t:#888780; --surf:#2C2C2A; --bord:#5F5E5A;
-  --am-f:#633806; --am-s:#FAC775; --am-t:#FAEEDA; --co-f:#712B13; --co-s:#F0997B; --co-t:#FAECE7; --gr-f:#444441; --gr-s:#B4B2A9; --gr-t:#F1EFE8; color-scheme: dark; } }
+  --am-f:#633806; --am-s:#FAC775; --am-t:#FAEEDA; --co-f:#712B13; --co-s:#F0997B; --co-t:#FAECE7; --gr-f:#444441; --gr-s:#B4B2A9; --gr-t:#F1EFE8; --hv-f:#F0997B; --hv-t:#2A0F07; color-scheme: dark; } }
 body { margin:0; background:var(--bg); padding:16px; }
 svg { display:block; width:100%; max-width:760px; height:auto; margin:0 auto; }
 svg text { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
 .t { font-size:14px; fill:var(--p); } .ts { font-size:12px; fill:var(--s); } .th { font-size:14px; font-weight:600; fill:var(--p); }
 .box { fill:var(--surf); stroke:var(--bord); }
+.arr { fill:none; stroke:var(--p); stroke-width:1.2; marker-end:url(#ah); }
 .leader { stroke:var(--t); stroke-width:0.5; stroke-dasharray:3 3; }
 .c-amber > rect, rect.c-amber, circle.c-amber { fill:var(--am-f); stroke:var(--am-s); } .c-amber > text { fill:var(--am-t); }
 .c-coral > rect, rect.c-coral, circle.c-coral { fill:var(--co-f); stroke:var(--co-s); } .c-coral > text { fill:var(--co-t); }
+.c-hv > rect, circle.c-hv { fill:var(--hv-f); stroke:var(--hv-f); } .c-hv > text { fill:var(--hv-t); font-weight:600; }
 .c-gray > rect, rect.c-gray, circle.c-gray { fill:var(--gr-f); stroke:var(--gr-s); } .c-gray > text { fill:var(--gr-t); }
 </style>
 </head>
 <body>
-<svg viewBox="0 0 680 684" role="img" aria-label="밴드히터 컨트롤러 전체 핀맵: 아두이노 나노 핀 30개와 MAX31856 4개, LCD, SSR, LED, HLK-PM01, 택트 스위치 4개의 모든 핀. 같은 이름끼리 연결한다.">
+<svg viewBox="0 0 680 1116" role="img" aria-label="밴드히터 컨트롤러 전체 핀맵(회로도 rev 1.2): 아두이노 나노 핀 30개와 MAX31856 4개, LCD 3개, 안전 릴레이 K1, SSR SRH1-1210, 저항 3개, 알람 LED, HLK-PM01, 택트 스위치 4개의 핀, 220V 히터 경로. 같은 이름끼리 연결한다. 220V L선은 플러그, 누전차단기 CB1, 퓨즈 F1, 메인 스위치 SW1, 비상정지 SW2, 안전 릴레이 K1의 COM과 NO, SSR의 2/L1과 1/T1, 서모스탯 TS1, 히터 순서로 지나 N으로 돌아온다.">
+<defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--p)"/></marker></defs>
 <rect class="box" x="92" y="66" width="26" height="34" rx="3" stroke-width="0.5"/>
 <text class="ts" x="86" y="83" text-anchor="end" dominant-baseline="central">USB</text>
 <rect class="box" x="116" y="40" width="488" height="86" rx="6" stroke-width="0.5"/>
@@ -33,6 +36,7 @@ svg text { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", s
 <circle class="c-amber" cx="264" cy="52" r="5" stroke-width="0.5"/>
 <circle class="c-amber" cx="296" cy="52" r="5" stroke-width="0.5"/>
 <circle class="c-coral" cx="328" cy="52" r="5" stroke-width="0.5"/>
+<circle class="c-coral" cx="360" cy="52" r="5" stroke-width="0.5"/>
 <circle class="c-amber" cx="392" cy="52" r="5" stroke-width="0.5"/>
 <circle class="c-gray" cx="488" cy="52" r="5" stroke-width="0.5"/>
 <circle class="c-amber" cx="136" cy="114" r="5" stroke-width="0.5"/>
@@ -45,7 +49,7 @@ svg text { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", s
 <circle class="c-gray" cx="488" cy="114" r="5" stroke-width="0.5"/>
 <circle class="c-gray" cx="552" cy="114" r="5" stroke-width="0.5"/>
 <g fill="none" stroke="var(--t)" stroke-width="1">
-<circle cx="360" cy="52" r="5"/><circle cx="424" cy="52" r="5"/><circle cx="456" cy="52" r="5"/><circle cx="520" cy="52" r="5"/><circle cx="552" cy="52" r="5"/><circle cx="584" cy="52" r="5"/>
+<circle cx="424" cy="52" r="5"/><circle cx="456" cy="52" r="5"/><circle cx="520" cy="52" r="5"/><circle cx="552" cy="52" r="5"/><circle cx="584" cy="52" r="5"/>
 <circle cx="168" cy="114" r="5"/><circle cx="200" cy="114" r="5"/><circle cx="424" cy="114" r="5"/><circle cx="456" cy="114" r="5"/><circle cx="520" cy="114" r="5"/><circle cx="584" cy="114" r="5"/>
 </g>
 <text class="th" x="136" y="68" text-anchor="middle" dominant-baseline="central">D12</text>
@@ -55,7 +59,7 @@ svg text { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", s
 <text class="th" x="264" y="68" text-anchor="middle" dominant-baseline="central">D8</text>
 <text class="th" x="296" y="68" text-anchor="middle" dominant-baseline="central">D7</text>
 <text class="th" x="328" y="68" text-anchor="middle" dominant-baseline="central">D6</text>
-<text class="ts" x="360" y="68" text-anchor="middle" dominant-baseline="central">D5</text>
+<text class="th" x="360" y="68" text-anchor="middle" dominant-baseline="central">D5</text>
 <text class="th" x="392" y="68" text-anchor="middle" dominant-baseline="central">D4</text>
 <text class="ts" x="424" y="68" text-anchor="middle" dominant-baseline="central">D3</text>
 <text class="ts" x="456" y="68" text-anchor="middle" dominant-baseline="central">D2</text>
@@ -85,7 +89,7 @@ svg text { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", s
 <text class="t" x="52" y="204" dominant-baseline="central">GND</text>
 <line class="leader" x1="88" y1="204" x2="111" y2="204"/>
 <g class="c-gray"><rect x="113" y="196" width="56" height="16" rx="4" stroke-width="0.5"/><text class="ts" x="141" y="204" text-anchor="middle" dominant-baseline="central">GND</text></g>
-<text class="t" x="52" y="223" dominant-baseline="central">VCC</text>
+<text class="t" x="52" y="223" dominant-baseline="central">VIN</text>
 <line class="leader" x1="88" y1="223" x2="111" y2="223"/>
 <g class="c-gray"><rect x="113" y="215" width="56" height="16" rx="4" stroke-width="0.5"/><text class="ts" x="141" y="223" text-anchor="middle" dominant-baseline="central">5V</text></g>
 <text class="t" x="52" y="242" dominant-baseline="central">SCK</text>
@@ -107,7 +111,7 @@ svg text { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", s
 <text class="t" x="205" y="204" dominant-baseline="central">GND</text>
 <line class="leader" x1="241" y1="204" x2="264" y2="204"/>
 <g class="c-gray"><rect x="266" y="196" width="56" height="16" rx="4" stroke-width="0.5"/><text class="ts" x="294" y="204" text-anchor="middle" dominant-baseline="central">GND</text></g>
-<text class="t" x="205" y="223" dominant-baseline="central">VCC</text>
+<text class="t" x="205" y="223" dominant-baseline="central">VIN</text>
 <line class="leader" x1="241" y1="223" x2="264" y2="223"/>
 <g class="c-gray"><rect x="266" y="215" width="56" height="16" rx="4" stroke-width="0.5"/><text class="ts" x="294" y="223" text-anchor="middle" dominant-baseline="central">5V</text></g>
 <text class="t" x="205" y="242" dominant-baseline="central">SCK</text>
@@ -129,7 +133,7 @@ svg text { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", s
 <text class="t" x="358" y="204" dominant-baseline="central">GND</text>
 <line class="leader" x1="394" y1="204" x2="417" y2="204"/>
 <g class="c-gray"><rect x="419" y="196" width="56" height="16" rx="4" stroke-width="0.5"/><text class="ts" x="447" y="204" text-anchor="middle" dominant-baseline="central">GND</text></g>
-<text class="t" x="358" y="223" dominant-baseline="central">VCC</text>
+<text class="t" x="358" y="223" dominant-baseline="central">VIN</text>
 <line class="leader" x1="394" y1="223" x2="417" y2="223"/>
 <g class="c-gray"><rect x="419" y="215" width="56" height="16" rx="4" stroke-width="0.5"/><text class="ts" x="447" y="223" text-anchor="middle" dominant-baseline="central">5V</text></g>
 <text class="t" x="358" y="242" dominant-baseline="central">SCK</text>
@@ -151,7 +155,7 @@ svg text { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", s
 <text class="t" x="511" y="204" dominant-baseline="central">GND</text>
 <line class="leader" x1="547" y1="204" x2="570" y2="204"/>
 <g class="c-gray"><rect x="572" y="196" width="56" height="16" rx="4" stroke-width="0.5"/><text class="ts" x="600" y="204" text-anchor="middle" dominant-baseline="central">GND</text></g>
-<text class="t" x="511" y="223" dominant-baseline="central">VCC</text>
+<text class="t" x="511" y="223" dominant-baseline="central">VIN</text>
 <line class="leader" x1="547" y1="223" x2="570" y2="223"/>
 <g class="c-gray"><rect x="572" y="215" width="56" height="16" rx="4" stroke-width="0.5"/><text class="ts" x="600" y="223" text-anchor="middle" dominant-baseline="central">5V</text></g>
 <text class="t" x="511" y="242" dominant-baseline="central">SCK</text>
@@ -169,53 +173,99 @@ svg text { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", s
 <text class="t" x="511" y="318" dominant-baseline="central">+ / −</text>
 <g class="c-amber"><rect x="556" y="310" width="72" height="16" rx="4" stroke-width="0.5"/><text class="ts" x="592" y="318" text-anchor="middle" dominant-baseline="central">T형 열전대</text></g>
 
-<rect class="box" x="40" y="352" width="125" height="150" rx="6" stroke-width="0.5"/>
-<text class="th" x="52" y="370" dominant-baseline="central">LCD I2C</text>
+<rect class="box" x="40" y="352" width="190" height="192" rx="6" stroke-width="0.5"/>
+<text class="th" x="52" y="370" dominant-baseline="central">LCD 1·2·3 (I2C)</text>
 <text class="t" x="52" y="394" dominant-baseline="central">GND</text>
+<line class="leader" x1="88" y1="394" x2="164" y2="394"/>
+<g class="c-gray"><rect x="166" y="385" width="52" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="192" y="394" text-anchor="middle" dominant-baseline="central">GND</text></g>
 <text class="t" x="52" y="416" dominant-baseline="central">VCC</text>
+<line class="leader" x1="88" y1="416" x2="164" y2="416"/>
+<g class="c-gray"><rect x="166" y="407" width="52" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="192" y="416" text-anchor="middle" dominant-baseline="central">5V</text></g>
 <text class="t" x="52" y="438" dominant-baseline="central">SDA</text>
+<line class="leader" x1="88" y1="438" x2="164" y2="438"/>
+<g class="c-gray"><rect x="166" y="429" width="52" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="192" y="438" text-anchor="middle" dominant-baseline="central">A4</text></g>
 <text class="t" x="52" y="460" dominant-baseline="central">SCL</text>
-<line class="leader" x1="88" y1="394" x2="107" y2="394"/><line class="leader" x1="88" y1="416" x2="107" y2="416"/><line class="leader" x1="88" y1="438" x2="107" y2="438"/><line class="leader" x1="88" y1="460" x2="107" y2="460"/>
-<g class="c-gray"><rect x="109" y="385" width="44" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="131" y="394" text-anchor="middle" dominant-baseline="central">GND</text></g>
-<g class="c-gray"><rect x="109" y="407" width="44" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="131" y="416" text-anchor="middle" dominant-baseline="central">5V</text></g>
-<g class="c-gray"><rect x="109" y="429" width="44" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="131" y="438" text-anchor="middle" dominant-baseline="central">A4</text></g>
-<g class="c-gray"><rect x="109" y="451" width="44" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="131" y="460" text-anchor="middle" dominant-baseline="central">A5</text></g>
+<line class="leader" x1="88" y1="460" x2="164" y2="460"/>
+<g class="c-gray"><rect x="166" y="451" width="52" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="192" y="460" text-anchor="middle" dominant-baseline="central">A5</text></g>
+<text class="ts" x="52" y="484" dominant-baseline="central">주소 0x27 · 0x26 · 0x25</text>
+<text class="ts" x="52" y="502" dominant-baseline="central">LCD 2는 A0 패드 납땜</text>
+<text class="ts" x="52" y="520" dominant-baseline="central">LCD 3은 A1 패드 납땜</text>
+<rect class="box" x="245" y="352" width="190" height="192" rx="6" stroke-width="0.5"/>
+<text class="th" x="257" y="370" dominant-baseline="central">안전 릴레이 K1</text>
+<text class="t" x="257" y="394" dominant-baseline="central">VCC</text>
+<line class="leader" x1="293" y1="394" x2="369" y2="394"/>
+<g class="c-gray"><rect x="371" y="385" width="52" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="397" y="394" text-anchor="middle" dominant-baseline="central">5V</text></g>
+<text class="t" x="257" y="416" dominant-baseline="central">GND</text>
+<line class="leader" x1="293" y1="416" x2="369" y2="416"/>
+<g class="c-gray"><rect x="371" y="407" width="52" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="397" y="416" text-anchor="middle" dominant-baseline="central">GND</text></g>
+<text class="t" x="257" y="438" dominant-baseline="central">IN</text>
+<line class="leader" x1="279" y1="438" x2="369" y2="438"/>
+<g class="c-coral"><rect x="371" y="429" width="52" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="397" y="438" text-anchor="middle" dominant-baseline="central">D5</text></g>
+<text class="t" x="257" y="460" dominant-baseline="central">COM</text>
+<line class="leader" x1="297" y1="460" x2="317" y2="460"/>
+<g class="c-hv"><rect x="319" y="451" width="104" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="371" y="460" text-anchor="middle" dominant-baseline="central">SW2 비상정지</text></g>
+<text class="t" x="257" y="482" dominant-baseline="central">NO</text>
+<line class="leader" x1="285" y1="482" x2="317" y2="482"/>
+<g class="c-hv"><rect x="319" y="473" width="104" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="371" y="482" text-anchor="middle" dominant-baseline="central">SSR 2/L1</text></g>
+<text class="t" x="257" y="504" dominant-baseline="central">NC</text>
+<line class="leader" x1="285" y1="504" x2="317" y2="504"/>
+<g class="c-gray"><rect x="319" y="495" width="104" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="371" y="504" text-anchor="middle" dominant-baseline="central">비움</text></g>
+<text class="ts" x="257" y="528" dominant-baseline="central">High 트리거 5V 모듈</text>
+<rect class="box" x="450" y="352" width="190" height="192" rx="6" stroke-width="0.5"/>
+<text class="th" x="462" y="370" dominant-baseline="central">SSR SRH1-1210</text>
+<text class="t" x="462" y="394" dominant-baseline="central">3/A1+</text>
+<line class="leader" x1="508" y1="394" x2="574" y2="394"/>
+<g class="c-coral"><rect x="576" y="385" width="52" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="602" y="394" text-anchor="middle" dominant-baseline="central">D6</text></g>
+<text class="t" x="462" y="416" dominant-baseline="central">4/A2−</text>
+<line class="leader" x1="508" y1="416" x2="574" y2="416"/>
+<g class="c-gray"><rect x="576" y="407" width="52" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="602" y="416" text-anchor="middle" dominant-baseline="central">GND</text></g>
+<text class="t" x="462" y="438" dominant-baseline="central">2/L1</text>
+<line class="leader" x1="500" y1="438" x2="522" y2="438"/>
+<g class="c-hv"><rect x="524" y="429" width="104" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="576" y="438" text-anchor="middle" dominant-baseline="central">K1 NO</text></g>
+<text class="t" x="462" y="460" dominant-baseline="central">1/T1</text>
+<line class="leader" x1="500" y1="460" x2="522" y2="460"/>
+<g class="c-hv"><rect x="524" y="451" width="104" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="576" y="460" text-anchor="middle" dominant-baseline="central">TS1 → 히터</text></g>
+<text class="ts" x="462" y="484" dominant-baseline="central">3, 4번은 5V 쪽</text>
+<text class="ts" x="462" y="502" dominant-baseline="central">1, 2번은 220V 쪽</text>
 
-<rect class="box" x="178" y="352" width="185" height="150" rx="6" stroke-width="0.5"/>
-<text class="th" x="190" y="370" dominant-baseline="central">SSR-25DA</text>
-<text class="t" x="190" y="394" dominant-baseline="central">3 (+)</text>
-<text class="t" x="190" y="416" dominant-baseline="central">4 (−)</text>
-<text class="t" x="190" y="438" dominant-baseline="central">1</text>
-<text class="t" x="190" y="460" dominant-baseline="central">2</text>
-<text class="ts" x="190" y="484" dominant-baseline="central">3번–4번 사이 10kΩ</text>
-<line class="leader" x1="230" y1="394" x2="305" y2="394"/><line class="leader" x1="230" y1="416" x2="305" y2="416"/><line class="leader" x1="204" y1="438" x2="253" y2="438"/><line class="leader" x1="204" y1="460" x2="253" y2="460"/>
-<g class="c-coral"><rect x="307" y="385" width="44" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="329" y="394" text-anchor="middle" dominant-baseline="central">D6</text></g>
-<g class="c-gray"><rect x="307" y="407" width="44" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="329" y="416" text-anchor="middle" dominant-baseline="central">GND</text></g>
-<g class="c-coral"><rect x="255" y="429" width="96" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="303" y="438" text-anchor="middle" dominant-baseline="central">L: F1·S1 뒤</text></g>
-<g class="c-coral"><rect x="255" y="451" width="96" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="303" y="460" text-anchor="middle" dominant-baseline="central">TS1 → 히터</text></g>
+<rect class="box" x="40" y="560" width="190" height="148" rx="6" stroke-width="0.5"/>
+<text class="th" x="52" y="578" dominant-baseline="central">저항</text>
+<text class="t" x="52" y="602" dominant-baseline="central">R1 10kΩ</text>
+<line class="leader" x1="116" y1="602" x2="132" y2="602"/>
+<g class="c-coral"><rect x="134" y="593" width="84" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="176" y="602" text-anchor="middle" dominant-baseline="central">D6 – GND</text></g>
+<text class="t" x="52" y="624" dominant-baseline="central">R2 10kΩ</text>
+<line class="leader" x1="116" y1="624" x2="132" y2="624"/>
+<g class="c-coral"><rect x="134" y="615" width="84" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="176" y="624" text-anchor="middle" dominant-baseline="central">D5 – GND</text></g>
+<text class="t" x="52" y="646" dominant-baseline="central">R3 220Ω</text>
+<line class="leader" x1="116" y1="646" x2="132" y2="646"/>
+<g class="c-gray"><rect x="134" y="637" width="84" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="176" y="646" text-anchor="middle" dominant-baseline="central">D11 – LED +</text></g>
+<text class="ts" x="52" y="670" dominant-baseline="central">R1, R2: 리셋 중 히터 꺼짐</text>
+<rect class="box" x="245" y="560" width="190" height="148" rx="6" stroke-width="0.5"/>
+<text class="th" x="257" y="578" dominant-baseline="central">알람 LED</text>
+<text class="t" x="257" y="602" dominant-baseline="central">+</text>
+<line class="leader" x1="273" y1="602" x2="317" y2="602"/>
+<g class="c-gray"><rect x="319" y="593" width="104" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="371" y="602" text-anchor="middle" dominant-baseline="central">R3 → D11</text></g>
+<text class="t" x="257" y="624" dominant-baseline="central">−</text>
+<line class="leader" x1="273" y1="624" x2="369" y2="624"/>
+<g class="c-gray"><rect x="371" y="615" width="52" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="397" y="624" text-anchor="middle" dominant-baseline="central">GND</text></g>
+<text class="ts" x="257" y="648" dominant-baseline="central">긴 다리가 +</text>
+<rect class="box" x="450" y="560" width="190" height="148" rx="6" stroke-width="0.5"/>
+<text class="th" x="462" y="578" dominant-baseline="central">HLK-PM01</text>
+<text class="t" x="462" y="602" dominant-baseline="central">+Vo</text>
+<line class="leader" x1="496" y1="602" x2="574" y2="602"/>
+<g class="c-gray"><rect x="576" y="593" width="52" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="602" y="602" text-anchor="middle" dominant-baseline="central">5V</text></g>
+<text class="t" x="462" y="624" dominant-baseline="central">−Vo</text>
+<line class="leader" x1="496" y1="624" x2="574" y2="624"/>
+<g class="c-gray"><rect x="576" y="615" width="52" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="602" y="624" text-anchor="middle" dominant-baseline="central">GND</text></g>
+<text class="t" x="462" y="646" dominant-baseline="central">AC/L</text>
+<line class="leader" x1="502" y1="646" x2="522" y2="646"/>
+<g class="c-hv"><rect x="524" y="637" width="104" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="576" y="646" text-anchor="middle" dominant-baseline="central">F2 → SW1 L</text></g>
+<text class="t" x="462" y="668" dominant-baseline="central">AC/N</text>
+<line class="leader" x1="504" y1="668" x2="522" y2="668"/>
+<g class="c-hv"><rect x="524" y="659" width="104" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="576" y="668" text-anchor="middle" dominant-baseline="central">SW1 N</text></g>
+<text class="ts" x="462" y="692" dominant-baseline="central">5V는 이것 또는 USB</text>
 
-<rect class="box" x="376" y="352" width="125" height="150" rx="6" stroke-width="0.5"/>
-<text class="th" x="388" y="370" dominant-baseline="central">알람 LED</text>
-<text class="t" x="388" y="394" dominant-baseline="central">+</text>
-<text class="t" x="388" y="416" dominant-baseline="central">−</text>
-<text class="ts" x="388" y="440" dominant-baseline="central">긴 다리가 +</text>
-<line class="leader" x1="402" y1="416" x2="443" y2="416"/>
-<g class="c-gray"><rect x="409" y="385" width="80" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="449" y="394" text-anchor="middle" dominant-baseline="central">D11 · 220Ω</text></g>
-<g class="c-gray"><rect x="445" y="407" width="44" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="467" y="416" text-anchor="middle" dominant-baseline="central">GND</text></g>
-
-<rect class="box" x="514" y="352" width="126" height="150" rx="6" stroke-width="0.5"/>
-<text class="th" x="526" y="370" dominant-baseline="central">HLK-PM01</text>
-<text class="t" x="526" y="394" dominant-baseline="central">+Vo</text>
-<text class="t" x="526" y="416" dominant-baseline="central">−Vo</text>
-<text class="t" x="526" y="438" dominant-baseline="central">AC</text>
-<text class="t" x="526" y="460" dominant-baseline="central">AC</text>
-<text class="ts" x="526" y="484" dominant-baseline="central">USB 대신 쓸 때</text>
-<line class="leader" x1="558" y1="394" x2="582" y2="394"/><line class="leader" x1="558" y1="416" x2="582" y2="416"/><line class="leader" x1="552" y1="460" x2="582" y2="460"/>
-<g class="c-gray"><rect x="584" y="385" width="44" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="606" y="394" text-anchor="middle" dominant-baseline="central">5V</text></g>
-<g class="c-gray"><rect x="584" y="407" width="44" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="606" y="416" text-anchor="middle" dominant-baseline="central">GND</text></g>
-<g class="c-coral"><rect x="558" y="429" width="70" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="593" y="438" text-anchor="middle" dominant-baseline="central">L 퓨즈 뒤</text></g>
-<g class="c-coral"><rect x="584" y="451" width="44" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="606" y="460" text-anchor="middle" dominant-baseline="central">N</text></g>
-
+<g transform="translate(0 206)">
 <rect class="box" x="40" y="518" width="141" height="116" rx="6" stroke-width="0.5"/>
 <rect class="box" x="193" y="518" width="141" height="116" rx="6" stroke-width="0.5"/>
 <rect class="box" x="346" y="518" width="141" height="116" rx="6" stroke-width="0.5"/>
@@ -255,16 +305,53 @@ svg text { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", s
 <g class="c-gray"><rect x="421" y="607" width="54" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="448" y="616" text-anchor="middle" dominant-baseline="central">GND</text></g>
 <g class="c-gray"><rect x="574" y="548" width="54" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="601" y="557" text-anchor="middle" dominant-baseline="central">A3</text></g>
 <g class="c-gray"><rect x="574" y="607" width="54" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="601" y="616" text-anchor="middle" dominant-baseline="central">GND</text></g>
+</g>
 
-<circle class="c-amber" cx="46" cy="660" r="6" stroke-width="0.5"/>
-<text class="ts" x="58" y="660" dominant-baseline="central">열전대 신호</text>
-<circle class="c-coral" cx="150" cy="660" r="6" stroke-width="0.5"/>
-<text class="ts" x="162" y="660" dominant-baseline="central">SSR · 220V</text>
-<circle class="c-gray" cx="252" cy="660" r="6" stroke-width="0.5"/>
-<text class="ts" x="264" y="660" dominant-baseline="central">LCD · 버튼 · 전원</text>
-<circle cx="392" cy="660" r="6" fill="none" stroke="var(--t)" stroke-width="1"/>
-<text class="ts" x="404" y="660" dominant-baseline="central">비워두는 핀</text>
-<text class="ts" x="640" y="660" text-anchor="end" dominant-baseline="central">같은 이름끼리 연결</text>
+<rect class="box" x="40" y="856" width="600" height="192" rx="6" stroke-width="0.5"/>
+<text class="th" x="52" y="874" dominant-baseline="central">220V 히터 경로 (L선이 지나가는 순서)</text>
+<g class="c-hv"><rect x="52" y="892" width="129" height="20" rx="4" stroke-width="0.5"/><text class="ts" x="116.5" y="902" text-anchor="middle" dominant-baseline="central">1. 플러그 J1</text></g>
+<text class="ts" x="116.5" y="923" text-anchor="middle" dominant-baseline="central">L</text>
+<path class="arr" d="M184 902 H197"/>
+<g class="c-hv"><rect x="201" y="892" width="129" height="20" rx="4" stroke-width="0.5"/><text class="ts" x="265.5" y="902" text-anchor="middle" dominant-baseline="central">2. CB1</text></g>
+<text class="ts" x="265.5" y="923" text-anchor="middle" dominant-baseline="central">누전차단기 2P 30mA</text>
+<path class="arr" d="M333 902 H346"/>
+<g class="c-hv"><rect x="350" y="892" width="129" height="20" rx="4" stroke-width="0.5"/><text class="ts" x="414.5" y="902" text-anchor="middle" dominant-baseline="central">3. F1</text></g>
+<text class="ts" x="414.5" y="923" text-anchor="middle" dominant-baseline="central">3.15A 속단</text>
+<path class="arr" d="M482 902 H495"/>
+<g class="c-hv"><rect x="499" y="892" width="129" height="20" rx="4" stroke-width="0.5"/><text class="ts" x="563.5" y="902" text-anchor="middle" dominant-baseline="central">4. SW1</text></g>
+<text class="ts" x="563.5" y="923" text-anchor="middle" dominant-baseline="central">메인 스위치 2P</text>
+<g class="c-hv"><rect x="52" y="944" width="129" height="20" rx="4" stroke-width="0.5"/><text class="ts" x="116.5" y="954" text-anchor="middle" dominant-baseline="central">5. SW2</text></g>
+<text class="ts" x="116.5" y="975" text-anchor="middle" dominant-baseline="central">비상정지 NC 잠김형</text>
+<path class="arr" d="M184 954 H197"/>
+<g class="c-hv"><rect x="201" y="944" width="129" height="20" rx="4" stroke-width="0.5"/><text class="ts" x="265.5" y="954" text-anchor="middle" dominant-baseline="central">6. K1</text></g>
+<text class="ts" x="265.5" y="975" text-anchor="middle" dominant-baseline="central">COM → NO</text>
+<path class="arr" d="M333 954 H346"/>
+<g class="c-hv"><rect x="350" y="944" width="129" height="20" rx="4" stroke-width="0.5"/><text class="ts" x="414.5" y="954" text-anchor="middle" dominant-baseline="central">7. SSR</text></g>
+<text class="ts" x="414.5" y="975" text-anchor="middle" dominant-baseline="central">2/L1 → 1/T1</text>
+<path class="arr" d="M482 954 H495"/>
+<g class="c-hv"><rect x="499" y="944" width="129" height="20" rx="4" stroke-width="0.5"/><text class="ts" x="563.5" y="954" text-anchor="middle" dominant-baseline="central">8. TS1</text></g>
+<text class="ts" x="563.5" y="975" text-anchor="middle" dominant-baseline="central">서모스탯 NC</text>
+<g class="c-hv"><rect x="52" y="996" width="129" height="20" rx="4" stroke-width="0.5"/><text class="ts" x="116.5" y="1006" text-anchor="middle" dominant-baseline="central">9. 히터 H1</text></g>
+<text class="ts" x="116.5" y="1027" text-anchor="middle" dominant-baseline="central">220V 400W</text>
+<path class="arr" d="M184 1006 H197"/>
+<g class="c-hv"><rect x="201" y="996" width="129" height="20" rx="4" stroke-width="0.5"/><text class="ts" x="265.5" y="1006" text-anchor="middle" dominant-baseline="central">N</text></g>
+<text class="ts" x="265.5" y="1027" text-anchor="middle" dominant-baseline="central">SW1 N → CB1 → 플러그</text>
+<text class="ts" x="350" y="1000" dominant-baseline="central">SW1 뒤 L–N 사이: RV1 14D471K</text>
+<text class="ts" x="350" y="1016" dominant-baseline="central">SW1 뒤 L: F2 0.5A 지연 → HLK-PM01</text>
+<text class="ts" x="350" y="1032" dominant-baseline="central">PE: 히터 몸체, 배럴, 금속 함체에 직결</text>
+
+<circle class="c-amber" cx="46" cy="1072" r="6" stroke-width="0.5"/>
+<text class="ts" x="58" y="1072" dominant-baseline="central">열전대 신호</text>
+<circle class="c-coral" cx="140" cy="1072" r="6" stroke-width="0.5"/>
+<text class="ts" x="152" y="1072" dominant-baseline="central">K1 · SSR 신호</text>
+<circle class="c-hv" cx="246" cy="1072" r="6" stroke-width="0.5"/>
+<text class="ts" x="258" y="1072" dominant-baseline="central">220V</text>
+<circle class="c-gray" cx="306" cy="1072" r="6" stroke-width="0.5"/>
+<text class="ts" x="318" y="1072" dominant-baseline="central">LCD · 버튼 · 5V · GND</text>
+<circle cx="462" cy="1072" r="6" fill="none" stroke="var(--t)" stroke-width="1"/>
+<text class="ts" x="474" y="1072" dominant-baseline="central">비워두는 핀</text>
+<text class="ts" x="640" y="1072" text-anchor="end" dominant-baseline="central">같은 이름끼리 연결</text>
+<text class="ts" x="40" y="1096" dominant-baseline="central">회로도 rev 1.2 · 펌웨어 v1.4</text>
 </svg>
 </body>
 </html>
