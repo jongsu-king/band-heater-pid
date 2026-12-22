@@ -1,6 +1,6 @@
 # Installing on Windows
 
-How to download, install and use the Windows installer of the logger. The installer is in the [releases](https://github.com/jongsu-king/band-heater-pid/releases/latest). What was and was not checked for a given version is written in that release's description. The program's features are listed in the [README](../README.en.md#logger).
+How to download, install and use the Windows installer of the logger. The installer is in the [releases](https://github.com/jongsu-king/band-heater-pid/releases/latest). What was and was not checked for a given version is written in that release's description. The program's features are listed in the [README](../README.md#logger).
 
 [한국어](INSTALL.md)
 
@@ -53,7 +53,7 @@ No services, start-up entries, file associations, firewall rules or drivers are 
 
 The window opens at 1280 × 880 and cannot be made smaller than 1000 × 700. The page is served only on this computer, at `127.0.0.1` port 8765 (the next ports up to 8784 if that one is taken). It cannot be reached from another computer, and requests that send commands are accepted only with a token that is new on every start. While the program is running it keeps the PC from going to sleep; it does not keep the display on.
 
-The features (toolbar, chart, statistics, response, fit, model, analysis, temperature program, PC alarms, stability check, record list, report, settings, shortcuts) are listed in the [README](../README.en.md#logger).
+The features (toolbar, chart, statistics, response, fit, model, analysis, temperature program, PC alarms, stability check, record list, report, settings, shortcuts) are listed in the [README](../README.md#logger).
 
 ## Record files
 

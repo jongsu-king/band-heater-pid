@@ -1,130 +1,387 @@
-# 밴드 히터 PID 컨트롤러
+# Band Heater PID Controller
 
-[English](README.en.md)
+**English** · [한국어](README.ko.md)
 
-아두이노 나노로 220V 400W 밴드(코일) 히터를 PID 제어한다.
+[![License: MIT](https://img.shields.io/github/license/jongsu-king/band-heater-pid)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/jongsu-king/band-heater-pid)](https://github.com/jongsu-king/band-heater-pid/releases/latest)
+[![Windows installer](https://github.com/jongsu-king/band-heater-pid/actions/workflows/windows-installer.yml/badge.svg)](https://github.com/jongsu-king/band-heater-pid/actions/workflows/windows-installer.yml)
 
-- 온도: T형 열전대 4개, MAX31856 4개 (SPI 공유, CS만 따로)
-- 출력: SSR(Autonics SRH1-1210) 시분할, 2초 주기
-- 보호: 안전 릴레이, 과열 차단, 센서 고장 감지, 가열 무반응 감지, 워치독
-- 표시: 1602 I2C LCD 3개 (0x27 제어, 0x26 열전대 4개, 0x25 220V 상태), 버튼 4개
-- PC: 시리얼 기록 프로그램 (CSV 저장, 실시간 차트, 통계와 응답 지표, 분석 차트, 시정수 피팅, 온도 프로그램 운전, PC 경보, 지난 기록 비교, 보고서. 한국어·영어 화면)
+PID control of a 220 V, 400 W band (coil) heater with an Arduino Nano. The repository holds the firmware, the schematic, a 3D-printable enclosure and a PC program that records and analyses each run.
 
-## 상태
+![Logger window during a two-step temperature program, with temperature and output charts, four thermocouple bars and the program table](docs/heater_log_program_en.png)
 
-| 항목 | 상태 |
+*The logger running a two-step program (80 °C, then 150 °C) on its virtual board at 30× speed. The curves come from an arbitrary thermal model, not from the real heater.*
+
+> [!WARNING]
+> This project switches 220 V mains. Do not omit the residual-current breaker, fuse, earth connection and over-temperature thermostat. Wire only with the plug pulled, and never leave the heater running unattended. Read [Status](#status) first: parts of this design have not been verified on hardware.
+
+**Contents:** [Status](#status) · [What it does](#what-it-does) · [Hardware](#hardware) · [Firmware](#firmware) · [How the control works](#how-the-control-works) · [PC simulation](#pc-simulation) · [Logger](#logger) · [Repository layout](#repository-layout) · [Limits](#limits) · [Troubleshooting](#troubleshooting) · [Caution](#caution) · [License](#license)
+
+## Status
+
+| Item | Status |
 |---|---|
-| 펌웨어 v1.4 | 나노용 컴파일, PC 모의 시험 통과. 실물 LCD 3개와 히터로는 미확인 |
-| 회로도 rev 1.2 | 자체 연결 검사 통과. KiCad ERC 미실행 |
-| 통(3D 출력) | 모형 간섭 검사 통과. 출력과 끼움 미확인 |
-| 기록 프로그램 | 가상 보드로 검증. 실물 보드에서는 연결과 값 받기만 확인 (운전, 프로그램, 경보는 미확인) |
+| Firmware v1.4 | Compiles for the Nano, passes the PC simulation. Not verified with three real LCDs and the heater |
+| Schematic rev 1.2 | Passes the project's own connectivity check. KiCad ERC not run |
+| Enclosure (3D print) | Passes the interference check on the model. Not printed, so the fit is not verified |
+| Logger | Verified with the virtual board. On the real board only connection and logging were checked (run, program and alarm were not) |
+| Windows installer | Built, installed, self-tested and uninstalled on a GitHub Actions Windows runner. Not tried on a Windows PC with the real board connected |
 
-## 폴더
+![Earlier version of the logger connected to the real Nano, reading one thermocouple near room temperature with the output at zero](docs/heater_log_app_real.png)
 
-| 경로 | 내용 |
+*What has been seen on the real board: an earlier version of the logger, connected and recording room temperature. The heater was not run.*
+
+## What it does
+
+- **Temperature:** four type-T thermocouples, four MAX31856 modules (shared SPI, separate CS lines).
+- **Output:** a solid-state relay (SSR, Autonics SRH1-1210), time-proportioned with a 2 s period.
+- **Protection:** safety relay in series with the SSR, over-temperature cut-off, sensor fault detection, detection of a heater that does not respond, watchdog.
+- **Display and buttons:** three 1602 I2C LCDs (0x27 control, 0x26 four thermocouples, 0x25 mains state) and four buttons. It also works with only the first LCD.
+- **PC:** a serial logger with CSV records, live chart, statistics and step-response metrics, analysis charts, time-constant fit, temperature programs, PC alarms, comparison with past records, and reports. Korean and English screens.
+
+The detailed documents (assembly guide, pin map, drawings) are in Korean. This page covers what is needed to understand the circuit, build the firmware and run the logger.
+
+## Hardware
+
+![Wiring diagram with four thermocouple modules, Arduino Nano, buttons and LCDs on the 5 V side, and breaker, fuse, switch, relay, SSR, thermostat and heater on the 220 V side](wiring_diagram.png)
+
+*Wiring diagram, rev 1.2 (labels in Korean). Left box: 5 V side. Right box: 220 V side. A [PDF version](wiring_diagram.pdf) is in the repository.*
+
+### Parts
+
+| Part | Used for |
 |---|---|
-| `band_heater_pid/` | 펌웨어 (아두이노 스케치) |
-| `build/band_heater_pid.hex` | 올릴 수 있게 컴파일한 펌웨어 |
-| `kicad/` | 회로도 원본과 그림 |
-| `wiring_diagram.png` | 부품 모양으로 그린 배선도 |
-| `docs/` | 핀맵, 배선, 통 치수도면 (PDF 7쪽) |
-| `case/` | 통 STL, 밤부 스튜디오 프로젝트 |
-| `heater_log.py`, `heater_log.html` | PC 기록 프로그램 |
-| `heater_app.py`, `packaging/`, `build_windows.bat` | 기록 프로그램을 응용프로그램(맥)과 설치 파일(윈도우)로 묶는 것 |
-| `tools/` | 그림·문서·모형을 만드는 스크립트, PC 모의 시험 |
-| `band_heater_guide.html` | 조립과 사용 안내서 |
+| Arduino Nano (ATmega328P, old bootloader) | Runs the firmware |
+| MAX31856 module × 4, type-T thermocouple × 4 | Temperature input. The copper-coloured wire of type T is the + side |
+| Autonics SRH1-1210 SSR | Switches the heater |
+| 5 V relay module, high-level trigger (K1) | Safety relay, in series with the SSR |
+| 1602 LCD with I2C backpack × 3 | Displays. Address pads: none = 0x27, A0 = 0x26, A1 = 0x25 (0x3F / 0x3E / 0x3D on PCF8574A backpacks, to be changed in the sketch) |
+| Tact switch × 4 | SET, UP, DOWN, RUN, each between its pin and GND |
+| 10 kΩ × 2 (R1, R2), 220 Ω (R3), LED | Pull-downs on the SSR and relay inputs so both stay off during reset, and the alarm LED |
+| HLK-PM01 | 220 V to 5 V supply for the board, behind its own 0.5 A fuse (F2) |
+| ELCB 2P 30 mA, 3.15 A fast ceramic fuse 5 × 20 (F1), 2-pole main switch, E-stop (NC), MOV 14D471K, KSD301 thermostat (NC, manual reset) | Protection on the 220 V side |
 
-## 핀
+### 220 V path
 
-| 기능 | 나노 핀 |
+```mermaid
+flowchart TD
+  P["220 V plug, L"] --> E["ELCB 2P 30 mA"] --> F1["Fuse F1 3.15 A"] --> SW["Main switch 2P"]
+  SW --> ES["E-stop, NC"] --> K1["Safety relay K1<br/>COM to NO, pin D5"] --> SSR["SSR SRH1-1210<br/>pin D6"] --> TS["Thermostat KSD301<br/>NC, manual reset"] --> H["Heater 220 V 400 W"] --> N["N"]
+  SW --> F2["Fuse F2 0.5 A"] --> PS["HLK-PM01, 5 V"]
+  SW --- MOV["MOV 14D471K, L to N"]
+  PE["Protective earth"] --- H
+```
+
+*Order of the parts in the live wire, from the module pin map ([docs/page2.png](docs/page2.png)). The main switch and the ELCB break both L and N. Protective earth goes to the metal body of the heater.*
+
+Mains wire is 0.75 mm² or thicker; the 5 V signal wire is 26 AWG. The heater current passes through three devices that can each open it on their own: the relay, the SSR and the thermostat. An SSR usually fails in the closed state, and then the Arduino can no longer turn it off; the relay and the thermostat are there for that case. The thermostat does not depend on the firmware. The assembly guide says to choose one that opens 30 to 50 °C above the temperature you will use: a KSD301-type bimetal thermostat up to 250 °C, or a capillary thermostat for 300 °C and above.
+
+### Pins
+
+| Function | Nano pin |
 |---|---|
 | MAX31856 SCK / SDO / SDI | D13 / D12 / D4 |
-| MAX31856 CS (TC1~TC4) | D10 / D9 / D8 / D7 |
+| MAX31856 CS (TC1–TC4) | D10 / D9 / D8 / D7 |
 | SSR | D6 |
-| 안전 릴레이 | D5 |
-| 알람 LED | D11 |
-| 버튼 SET / UP / DOWN / RUN | A0 / A1 / A2 / A3 |
+| Safety relay | D5 |
+| Alarm LED | D11 |
+| Buttons SET / UP / DOWN / RUN | A0 / A1 / A2 / A3 |
 | LCD SDA / SCL | A4 / A5 |
 
-## 펌웨어
+### Schematic and drawings
 
-아두이노 IDE에서 `band_heater_pid/band_heater_pid.ino`를 열고 보드를 Arduino Nano (ATmega328P, Old Bootloader)로 골라 올린다.
-라이브러리는 LiquidCrystal I2C가 필요하다. 자동 리셋이 안 되는 보드는 `upload_manual_reset.sh`를 쓴다.
+![KiCad schematic rev 1.2 with the 220 V section on the left and thermocouple modules, Nano, buttons, LCDs and LED on the right](kicad/coil_heater_pid_rev1.2.png)
 
-시리얼(115200) 명령: `sp 150`, `spt 150`, `kp 3`, `ki 0.01`, `kd 30`, `out 100`, `src 1~4/avg/max`, `run`, `stop`, `tune`, `clear`, `show`.
-`spt`는 목표를 EEPROM에 저장하지 않고 바꾼다(v1.4). PC가 목표를 자주 바꾸는 승온 프로그램에서 쓴다.
+*Schematic rev 1.2. The KiCad source is [kicad/coil_heater_pid.kicad_sch](kicad/coil_heater_pid.kicad_sch).*
 
-## PC 모의 시험
+The seven-page document in `docs/` (one PDF, also as `page1.png` to `page7.png`) contains the Nano pin map, module pin map, wiring diagram, schematic, and dimensioned drawings of the lid, the base and the side walls.
 
-펌웨어를 PC에서 그대로 컴파일해 가상 MAX31856 4개와 열 모델에 물려 돌린다.
+### Enclosure
+
+![Six views of the enclosure model: assembled, open base with breadboard space, thermocouple side, USB side, inside of the lid, and top view](case/control_box_preview.png)
+
+*Enclosure model for the 5 V electronics: six breadboards, four thermocouple modules at one end, three LCDs and four buttons in the lid.*
+
+The outside is 194.8 × 174.8 × 52.4 mm (55.4 mm with the lid). The STL files are in `case/control_box/`, and `case/print/control_box_P2S.3mf` is a Bambu Studio project for a P2S. The 220 V parts go into a separate box; this repository has no model for it.
+
+![Print layout of the enclosure on two plates: the base on one, the lid and button bar on the other](case/print/plate_layout.png)
+
+*Print layout. Slicer estimates in PLA: base about 3 h 45 min and 169 g, lid and button bar about 1 h 55 min and 77 g.*
+
+![Renderings of a small cover for the Nano on a breadboard](case/nano_breadboard_cover_preview.png)
+
+*A smaller cover for the Nano alone on a breadboard (`case/nano_breadboard_cover.stl`).*
+
+## Firmware
+
+### Uploading
+
+1. Install the `LiquidCrystal I2C` library (Frank de Brabander) in the Arduino IDE.
+2. Open `band_heater_pid/band_heater_pid.ino`.
+3. Select Arduino Nano, processor ATmega328P (Old Bootloader), and upload.
+
+`build/band_heater_pid.hex` is the compiled firmware. For a board whose automatic reset does not work, `upload_manual_reset.sh` (macOS) uploads that file and tells you when to press RESET.
+
+### Buttons and displays
+
+| Button | Action |
+|---|---|
+| RUN, held 1 s | Start |
+| RUN, short press | Stop, or clear an alarm |
+| SET | Enter the menu and go to the next item: setpoint, control sensor, Kp, Ki, Kd, output limit, auto-tune. Values are saved when the menu closes, or after 20 s without a press |
+| UP / DOWN | Change the value. Repeats while held, ×10 after 3 s |
+
+```text
+LCD 1 (0x27)        LCD 2 (0x26)        LCD 3 (0x25)
+SP150.0 PV148.7     1:148.7 2:132.1     R:ON  S:ON   45%
+RUN  OUT 45% TC4    3:128.4 4>121.5     180W  123Wh 01:23
+```
+
+LCD 1 shows setpoint, measured temperature, state, output and the control sensor. LCD 2 shows the four thermocouples, with `>` at the control sensor and `--.-` for a channel that cannot be read. LCD 3 shows the relay, the SSR, the output, and the estimated power, energy and run time. Power and energy are not measured: they are the rated 400 W multiplied by the time the SSR was on.
+
+### Serial commands
+
+The board talks at 115200 baud and prints one line per second, for example `PV:148.70,SP:150.0,OUT:45.0,T1:148.70,T2:132.10,T3:128.40,T4:121.50`.
+
+| Command | Meaning |
+|---|---|
+| `sp 150` | Setpoint in °C, 0–300. Saved to EEPROM |
+| `spt 150` | Setpoint without writing the EEPROM (v1.4). The logger uses it for temperature programs, where the setpoint changes often |
+| `kp 3`, `ki 0.01`, `kd 30` | PID gains |
+| `out 100` | Output limit in %, 10–100 |
+| `src 1~4/avg/max` | Control sensor: one thermocouple, the average, or the highest |
+| `run`, `stop`, `tune`, `clear` | Start, stop, auto-tune, clear an alarm |
+| `show`, `log 0/1`, `help` | Print the settings, turn the one-second line off or on, list the commands |
+
+### Defaults
+
+| Setting | Default | Where |
+|---|---|---|
+| Setpoint | 150 °C | `cfgDefaults` |
+| Kp / Ki / Kd | 3.0 %/°C / 0.01 %/(°C·s) / 30 %·s/°C | `cfgDefaults` |
+| Output limit | 100 % | `cfgDefaults` |
+| Control sensor | TC1. The pin map of this device uses TC4 | `cfgDefaults` |
+| Heater rating | 400 W, only for the power estimate | `HEATER_W` |
+| Thermocouple chip and type | MAX31856, type T. MAX6675 and MAX31855 can be selected | `TC_CHIP`, `TC_TYPE` |
+| Channel offsets | 0.0 °C each. Enter your own after comparing with a reference thermometer | `TC_OFFSET` |
+
+## How the control works
+
+```mermaid
+flowchart LR
+  TC["4 thermocouples<br/>read every 250 ms"] --> LP["Low-pass filter<br/>0.3 new + 0.7 old"] --> SRC["Control value<br/>TC1–4, average or max"]
+  SRC --> PID["PID, every 1 s<br/>0 to output limit"] --> TP["Time-proportioning<br/>2 s window"] --> OUT["SSR"]
+  LP --> SAFE["Fault checks"]
+  SRC --> SAFE
+  SAFE -->|fault| OFF["SSR off, then relay open,<br/>alarm until cleared"]
+```
+
+**PID** (`pidCompute`). The output in % is
+
+```text
+e   = SP - PV
+out = Kp·e + I - Kd·dPV/dt        limited to 0 … output limit
+I  += Ki·e·Δt                     Δt = 1 s, I limited to 0 … output limit
+```
+
+The derivative acts on the measured temperature, so a change of setpoint causes no spike. The integral stops while the output is at a limit and the error would push it further (anti-windup).
+
+**Time-proportioning** (`updateSsr`). In every 2 s window the SSR is on for `out` % of the window. The relay stays closed for the whole run. When starting, the SSR waits 200 ms after the relay closes; when stopping, the SSR goes off before the relay opens. The relay contacts therefore do not switch the heater current in normal use.
+
+**Auto-tune** (`tuneStep`, `tuneFinish`). A relay test switches the heater between the output limit and 0 at ±1 °C around the setpoint for four cycles and drops the first one. From the mean period Pu and amplitude a:
+
+```text
+Ku = 4d / (π·√(a² - h²))          d = half the output limit, h = 1 °C
+Kp = 0.45·Ku    Ki = Kp / (2.2·Pu)    Kd = Kp·Pu / 6.3        (Tyreus-Luyben)
+```
+
+The gains are saved and the run continues with them.
+
+**Faults.** Each one turns the SSR and the relay off, and the alarm stays until it is cleared.
+
+| LCD text | Condition |
+|---|---|
+| `OVER TEMP!` | Any readable thermocouple at 350 °C or more, in any state, including stopped. Clearing is refused until all are below 340 °C |
+| `SENSOR FAULT` | During a run or auto-tune, a thermocouple used for control fails three reads in a row. With `avg` or `max`, all four are used |
+| `NO TEMP RISE` | Output at its limit for 240 s, more than 5 °C below the setpoint, and a rise of less than 2 °C. Typical causes: broken heater wire, thermocouple fallen out, SSR that does not switch on, reversed thermocouple |
+| `TUNE TIMEOUT` | Auto-tune not finished within 2 h |
+
+If the program hangs, the watchdog resets the board after 2 s. After any reset or power-up the board is in STOP with both outputs off.
+
+## PC simulation
+
+The firmware is compiled unchanged on the PC and run against four virtual MAX31856 chips and a thermal model.
 
 ```sh
 c++ -std=c++17 -w -x c++ -I tools/sim/mock -I band_heater_pid tools/sim/sim.cpp -o tools/sim/sim_bin
-./tools/sim/sim_bin        # LCD 1개
-./tools/sim/sim_bin 3      # LCD 3개
+./tools/sim/sim_bin        # one LCD
+./tools/sim/sim_bin 3      # three LCDs
 ```
 
-## 기록 프로그램
+The output is in Korean. The last lines of the two runs say that 35 of 35 and 18 of 18 checks passed:
 
-[uv](https://docs.astral.sh/uv/)가 있으면 따로 설치할 것이 없다.
+```text
+9) 전체 구간 불변 조건
+  [ok]   CS가 동시에 두 개 LOW가 된 적 없음 (SPI 버스 충돌 없음)
+  [ok]   릴레이가 꺼진 상태에서 SSR이 켜진 적 없음
+  [ok]   SSR이 켜진 채 릴레이가 열린 적 없음 (항상 SSR 먼저 OFF)
+
+결과: 35개 중 35개 통과, 0개 실패
+```
+
+The three lines are invariants checked over the whole run: never two chip selects low at once, the SSR never on while the relay is off, and the relay never opened while the SSR is on. The simulation tests the program logic. Its thermal model is arbitrary, so it says nothing about how the real heater will respond.
+
+## Logger
+
+Nothing to install if you have [uv](https://docs.astral.sh/uv/). On Windows there is also an [installer](#windows-installer).
 
 ```sh
-uv run heater_log.py             # 브라우저에 화면
-uv run heater_app.py             # 전용 창
-uv run heater_log.py --sim 30    # 보드 없이 가상 보드로 연습
-uv run heater_log.py --lang en   # 영어 화면 (화면 오른쪽 위에서도 바꿀 수 있음)
-packaging/build_mac.sh           # 맥용 응용프로그램 (dist/)
-build_windows.bat                # 윈도우용 프로그램과 설치 파일 (dist/, 윈도우 PC에서 실행)
+uv run heater_log.py --lang en          # in the browser
+uv run heater_app.py --lang en          # in its own window
+uv run heater_log.py --sim 30 --lang en # practice with a virtual board, no hardware
+packaging/build_mac.sh                  # macOS application (dist/)
+build_windows.bat                       # Windows program and installer (dist/, run on a Windows PC)
 ```
 
-기록은 문서 폴더의 `밴드히터_기록`(`~/Documents/밴드히터_기록`)에 실험마다 네 파일로 남는다: `.csv`(1초마다 한 줄), `_events.txt`, `_raw.log`, `_meta.json`.
-포트를 열면 나노가 리셋되므로 프로그램을 먼저 켜고 운전을 시작한다. 연결한 뒤 보드의 부팅 신호가 올 때까지 수신한 데이터는 무시한다(드라이버 버퍼에 남은 데이터가 반복해서 들어온 적이 있다).
+On macOS, `히터기록.command` (real board) and `히터기록_연습.command` (virtual board) do the same with a double click. From a source checkout, practice mode compiles the virtual board with `c++` when needed, so it needs a C++ compiler.
 
-![기록 프로그램 화면](docs/heater_log_screen.jpg)
+Opening the port resets the Nano, so start the logger before starting a run. After connecting, data is ignored until the board's boot message arrives, because old data left in the driver buffer has been seen coming in repeatedly.
 
-| 기능 | 내용 |
+A practice run of the program in the first picture wrote these lines to its event log (excerpt, times left out):
+
+```text
+Program started: 2 steps × 1 cycles, setpoint command spt
+Step 1 reached: PV 79.09 °C
+Stable: PV 80.79 ± 0.12 °C (setpoint 80.0, last 3 min)
+Step 2 reached: PV 149.01 °C
+Stable: PV 150.78 ± 0.12 °C (setpoint 150.0, last 3 min)
+Program finished: heater off
+```
+
+### Functions
+
+![Logger window with temperature chart, statistics of the visible range and the Response tab](docs/heater_log_screen_en.jpg)
+
+*English screen with the Response tab (virtual board).*
+
+| Part | What it does |
 |---|---|
-| 툴바 | 새 기록, 기록 폴더, 운전·정지·경보 해제, 마커, 화면 고정, 커서 지우기, 그림·구간 CSV·통계·보고서 저장, 큰 화면, 탭 확대, 언어, 도움말 |
-| 언어 | 한국어·영어. 화면, 확인 창, 이벤트 기록, 보고서, 알림이 함께 바뀐다. 고른 언어는 `설정.json`에 남는다 |
-| 차트 | PV, SP, T1~T4, 출력. 끌어서 구간 선택, 휠로 확대, 클릭으로 커서 A/B (차이와 기울기), Y축 수동 범위, 화면 고정 |
-| 통계 | 구간 평균, 표준편차(n-1), 최소, 최대, 기울기, 평균 전력과 에너지(추정). `_stats.tsv`로 저장, 구간만 CSV로 저장 |
-| 응답 | 최근 운전 구간의 상승 시간(10→90 %), 오버슈트, 정착 시간(±1 °C, 60 s), 정착 후 평균 ± 표준편차 |
-| 커서·피팅 | A~B 구간을 T∞ + ΔT·exp(−t/τ)로 피팅해 시정수 τ와 최종 온도 T∞를 구함. 차트에 피팅 곡선과 이후 예상을 그림 |
-| 모델 | 보이는 구간의 출력과 PV로 1차 지연 + 시간 지연 모델(K, τ, θ)을 피팅. 차트에 모델 곡선을 겹쳐 그림. 목표 유지에 필요한 출력 추정 |
-| 분석 | 승온 속도(이동 기울기), 편차 PV−SP, 채널 간 차이, 분포, 출력–온도, 위치별 온도(열전대 좌표를 입력하면 기울기와 전도 열량) |
-| 프로그램 | 단계마다 목표, 속도(°C/분), 유지 시간. 반복 횟수, 이름 붙인 프리셋. PC가 `spt`로 목표를 바꾼다. PC나 프로그램이 꺼지면 보드는 마지막 목표를 유지한다 |
-| PC 경보 | 채널별 상한, 채널 간 최대 차이. 발생하면 기록하고, 설정해 두면 `stop`을 보낸다. PC가 켜져 있을 때만 동작하므로 보드의 보호 기능을 대신하지 않는다 |
-| 안정 판정 | 운전 중 PV가 목표 ±1 °C 안에서 기울기 0.2 °C/분 이하로 3분 이어지면 안정으로 표시하고 기록(값은 바꿀 수 있음). macOS 알림을 켜면 안정, 프로그램 종료, 경보, 연결 끊김을 알림 |
-| 기록 목록 | 지난 기록 목록. 열어서 같은 도구로 다시 보거나, 지금 차트에 점선으로 겹쳐 비교 |
-| 보고서 | 실험 정보, 설정, 차트, 통계·응답·커서·피팅 표, 이벤트 기록을 한 HTML 파일로 저장 |
-| 설정 | Kp, Ki, Kd, 출력 한계, 제어 기준 변경, 오토튜닝, 히터 정격(전력 추정용) |
-| 그 밖 | 큰 숫자 화면, 단축키(스페이스 마커, h 화면 고정, c 커서 지우기, b 큰 화면, ? 도움말) |
+| Toolbar | New record, record folder, run / stop / clear alarm, marker, hold, clear cursors, save image / range CSV / statistics / report, big display, expand tabs, language, help |
+| Language | Korean or English. Screen, dialogs, event log, reports and notifications change together. The choice is kept in `설정.json` |
+| Chart | PV, SP, T1–T4, output. Drag to select a range, wheel to zoom, click for cursors A/B (difference and slope), manual Y range, hold |
+| Statistics | Mean, SD (n−1), min, max, slope, mean power and energy (estimate) over the range. Saved as `_stats.tsv`; the range can be saved as CSV |
+| Response | Rise time (10→90 %), overshoot, settling time (±1 °C, 60 s) and mean ± SD after settling for the most recent run |
+| Cursors · Fit | Fits T∞ + ΔT·exp(−t/τ) between A and B to get the time constant τ and the final temperature T∞. Draws the fit and its continuation |
+| Model | First-order plus dead-time model (K, τ, θ) fitted to output and PV in the visible range, drawn over the chart. Estimates the output needed to hold the setpoint |
+| Analysis | Heating rate (moving slope), deviation PV−SP, channel spread, histogram, output vs temperature, temperature by position (enter the thermocouple coordinates to get the gradient and the conducted heat) |
+| Program | Steps with setpoint, rate (°C/min) and hold time; cycles; named presets. The PC moves the setpoint with `spt`. If the PC or the program stops, the board keeps the last setpoint |
+| PC alarms | Per-channel high limits and maximum channel spread. An alarm is recorded and, if you set it so, sends `stop`. They work only while the PC is running and do not replace the protection in the firmware |
+| Stability check | During a run, PV within ±1 °C of the setpoint with a slope of 0.2 °C/min or less for 3 min is marked as stable and recorded (values can be changed). On macOS, notifications can be turned on for stable, program finished, alarm and connection lost |
+| Records | List of past records; open one in the same tools or overlay it as dashed lines on the live chart |
+| Report | Experiment info, settings, chart, tables (statistics, response, cursors, fit) and the event log in one HTML file |
+| Settings | Kp, Ki, Kd, output limit, control sensor, auto-tune, heater rating (for the power estimate) |
+| Other | Big number display; shortcuts: space = marker, h = hold, c = clear cursors, b = big display, ? = help |
 
-![분석 탭: 승온 속도](docs/heater_log_analysis.jpg)
+![Analysis tab with the heating rate over time for the two ramps of the program](docs/heater_log_heating_rate_en.png)
 
-![영어 화면](docs/heater_log_screen_en.jpg)
+*Analysis tab: heating rate of the same practice run. Both ramps were set to 10 °C/min.*
 
-화면에서 바꾼 설정(프로그램 단계, 경보 한계, 언어)은 기록 폴더의 `설정.json`에 남는다.
+![Model tab with the fitted gain, time constant, dead time and R squared, and the model curve drawn over the temperature](docs/heater_log_model_en.png)
 
-### 윈도우 설치 파일
+*Model tab: first-order plus dead-time fit. K, τ and θ here describe the virtual board, not a real heater. Check R² before using a fit: a range that starts in the middle of a ramp can give a meaningless result.*
 
-[릴리스](https://github.com/jongsu-king/band-heater-pid/releases/latest)에서 `Band-Heater-Logger-<버전>-windows-x64-setup.exe`를 받아 실행하면 설치된다. 파이썬이나 uv는 필요 없다. 설치 순서, 설치되는 것, 명령줄 옵션, 문제 해결은 [docs/INSTALL.md](docs/INSTALL.md)에 자세히 있다.
+### Record files
 
-- 윈도우 10·11 (64비트). 창은 Microsoft Edge WebView2 런타임으로 띄운다(윈도우 11과 최신 윈도우 10에 들어 있음). 없으면 설치가 끝날 때 알려 준다.
-- 기본은 지금 사용자용 설치라 관리자 권한이 필요 없다. 시작 메뉴에 `밴드 히터 PID 기록`이 생기고, 바탕화면 아이콘은 선택이다. 제거는 설정의 앱 목록에서 한다. 기록 폴더는 제거해도 남는다.
-- 서명하지 않은 파일이라 처음 실행할 때 SmartScreen 경고가 뜬다. `추가 정보` → `실행`을 누른다.
-- 연습 모드(가상 보드)가 들어 있어 보드 없이도 화면을 써 볼 수 있다. 알림 센터 알림은 맥에서만 된다.
+Records go to `밴드히터_기록` in the Documents folder (`~/Documents/밴드히터_기록`), four files per experiment. Practice records go to its `연습` subfolder.
 
-설치 파일은 `build_windows.bat`이 만든다(PyInstaller로 `dist/HeaterLog/`를 만들고 Inno Setup 6으로 묶음). GitHub Actions의 `Windows installer` 워크플로가 윈도우 러너에서 이 파일을 돌린 뒤, 펌웨어 모의 시험, 가상 보드 자동 점검, 조용한 설치, 설치본 자동 점검, 제거까지 확인하고 설치 파일을 산출물로 남긴다. `v<버전>` 태그를 올리면 릴리스에 첨부한다. 실물 보드를 연결한 윈도우 PC에서는 아직 확인하지 않았다.
+| File | Contents |
+|---|---|
+| `.csv` | One row per second: `time, elapsed_s, PV_degC, SP_degC, OUT_pct, T1_degC, T2_degC, T3_degC, T4_degC, mode` |
+| `_events.txt` | Run, stop, alarms, setting changes, commands sent, markers |
+| `_raw.log` | Every line from the board, with the time it arrived |
+| `_meta.json` | Experiment name, sample, notes, channel names, firmware version, PID settings at the start, column descriptions |
+| `_stats.tsv`, `_part_*.csv`, `_graph_*.png`, `_report_*.html` | Only when saved from the screen: statistics, a range, an image, a report |
 
-## 주의
+What you change on the screen (program steps, alarm limits, language) is kept in `설정.json` in the record folder.
 
-220V를 다룬다. 누전차단기, 퓨즈, 접지, 과열 서모스탯을 빼지 않는다. 배선은 전원을 뽑은 상태에서 한다.
+### Command-line options
 
-이 저장소는 한 대의 장치를 만들면서 남긴 기록이다. 위 "상태" 표에 적은 대로 실물로 확인하지 않은 부분이 있다.
-그대로 따라 만들 때는 회로와 설정을 직접 확인하고, 히터를 켠 채 자리를 비우지 않는다.
+| Option | Meaning |
+|---|---|
+| `--port PORT` | Serial port (found automatically if omitted) |
+| `--out FOLDER` | Record folder |
+| `--name NAME` | Experiment name, added to the file names |
+| `--sim 30` | Virtual board at 30× speed |
+| `--lang ko`, `--lang en` | Language (the last choice if omitted) |
+| `--http-port 8765` | First port to try for the page. It is served only on `127.0.0.1` |
+| `--no-browser` | Do not open the browser |
+| `--window` | Own window instead of the browser (needs pywebview; `heater_app.py` brings it) |
 
-## 라이선스
+### Windows installer
 
-[MIT](LICENSE). 펌웨어, 회로도, 3D 모델, 문서, PC 프로그램 모두 같은 조건이다. 보증은 없다.
-펌웨어가 쓰는 LiquidCrystal I2C 라이브러리는 이 저장소에 들어 있지 않다.
+Files of the [latest release](https://github.com/jongsu-king/band-heater-pid/releases/latest), v1.5:
+
+| File | Contents |
+|---|---|
+| `Band-Heater-Logger-1.5-windows-x64-setup.exe` (11.8 MiB) | Installer for Windows 10 or 11, 64-bit |
+| `SHA256SUMS.txt` | Checksum of the installer |
+| `BUILD-INFO.txt` | Tool versions and file list of the build |
+
+Python and uv are not needed. The steps, what gets installed, command-line options and troubleshooting are in [docs/INSTALL.en.md](docs/INSTALL.en.md). There is no macOS download; build the application with `packaging/build_mac.sh` or run the program with uv.
+
+- The window uses the Microsoft Edge WebView2 Runtime (part of Windows 11 and up-to-date Windows 10); the installer tells you if it is missing.
+- Installs for the current user by default, without administrator rights. It adds a Start menu entry and, if you tick it, a desktop icon. Uninstall from the apps list in Settings; the record folder is kept.
+- The file is not code-signed, so SmartScreen warns on first run: choose `More info` → `Run anyway`.
+- Practice mode (virtual board) is included. Notification-centre alerts are macOS only.
+
+`build_windows.bat` builds it (PyInstaller makes `dist/HeaterLog/`, Inno Setup 6 packs it). The `Windows installer` workflow on GitHub Actions runs that file on a Windows runner, then runs the firmware simulation tests, the self-test with the virtual board, a silent install, the self-test from the installed copy and an uninstall, and keeps the installer as an artifact. Pushing a `v<version>` tag attaches it to a release. It has not been tried yet on a Windows PC with the real board connected.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `band_heater_pid/` | Firmware (Arduino sketch) |
+| `build/band_heater_pid.hex` | Compiled firmware, ready to upload |
+| `kicad/` | Schematic source and pictures |
+| `wiring_diagram.png` | Wiring diagram drawn with the shapes of the parts |
+| `docs/` | Pin map, wiring and enclosure drawings (7-page PDF), installation guide, release notes, screenshots |
+| `case/` | Enclosure STL files, Bambu Studio project |
+| `heater_log.py`, `heater_log.html` | PC logger |
+| `heater_app.py`, `packaging/`, `build_windows.bat` | Packs the logger as an application (macOS) and an installer (Windows) |
+| `tools/` | Scripts that make the pictures, documents and models; PC simulation |
+| `band_heater_guide.html` | Assembly and operating guide in Korean. Its text is older than firmware v1.4; where it differs, the firmware and the PDF are right |
+| `full_pinmap.html` | Pin map as a web page |
+
+## Limits
+
+- The untested parts are listed under [Status](#status). In particular, the complete controller has not been verified with the real heater.
+- Setpoint 0–300 °C, cut-off at 350 °C. The limits follow the range of type T; other thermocouple types need changes in the sketch.
+- The default gains are starting values. Use auto-tune or tune by hand for your own heater.
+- Temperature programs and PC alarms need the PC. If the PC or the logger stops, the board keeps heating at the last setpoint.
+- Power and energy are estimates from the rated power, not measurements.
+- The Windows program is unsigned and has no automatic update.
+
+## Troubleshooting
+
+| Symptom | What to check |
+|---|---|
+| `SENSOR FAULT`, or `Can't start: sensor error` | Wiring of the thermocouple used for control, its CS line and the module's 5 V |
+| `NO TEMP RISE` | Heater wire, thermocouple position and polarity, SSR, thermostat (it must be reset by hand after it trips), E-stop |
+| An LCD stays blank | The boot messages say `# LCD1 ok` or `# LCD1 not found`. Check SDA = A4, SCL = A5, 5 V, GND and the address pads |
+| Upload fails | Processor must be ATmega328P (Old Bootloader). Close the logger first, because it holds the port |
+| The heater went off when the logger started | Opening the port resets the Nano. Start the logger first, then the run |
+| The logger does not find the board | Charge-only USB cable, missing USB-serial driver, or the port is in use by the Arduino IDE serial monitor |
+
+Windows-specific cases are in [docs/INSTALL.en.md](docs/INSTALL.en.md#troubleshooting). For anything else, open an [issue](https://github.com/jongsu-king/band-heater-pid/issues) with the firmware version, what happened, and the `_events.txt` and `_raw.log` of the record.
+
+## Caution
+
+This project switches 220 V. Do not omit the residual-current breaker, fuse, earth connection and over-temperature thermostat. Wire with the power unplugged.
+
+The repository is the record of building one device. As the status table says, parts of it have not been verified on hardware.
+If you build from it, check the circuit and settings yourself, and do not leave the heater running unattended.
+
+## License
+
+[MIT](LICENSE). Firmware, schematic, 3D models, documents and the PC program are all under the same terms. No warranty.
+The LiquidCrystal I2C library used by the firmware is not included in this repository.
