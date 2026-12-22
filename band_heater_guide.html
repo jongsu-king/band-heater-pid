@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <style>
-/* Layout: one datasheet column (max 1120px); the schematic breaks out to 1280px.
+/* Layout: one datasheet column (max 1120px); the schematics break out to 1280px.
    Color carries the circuit's domains: ink = 5V logic, amber = thermocouple, brown/blue/green = L/N/PE, orange-red = 220V / heat. */
 :root {
   --paper: #EDF0F3;
@@ -98,7 +98,8 @@ figcaption { font-size: 13.5px; color: var(--ink-2); max-width: 90ch; }
 .lg-n i { color: var(--neutral); } .lg-pe i { color: var(--pe); border-top-style: dashed; } .lg-heat i { color: var(--accent); border-top-style: dotted; }
 
 /* SVG */
-svg.schem { display: block; width: 100%; min-width: 1080px; height: auto; color: var(--ink); }
+svg.schem { display: block; width: 100%; min-width: 1000px; max-width: 1180px; margin: 0 auto; height: auto; color: var(--ink); }
+svg.schem-ac { min-width: 1180px; max-width: none; }
 svg.fig-svg { display: block; width: 100%; min-width: 620px; height: auto; color: var(--ink); }
 svg text { font-family: var(--sans); font-size: 11.5px; fill: currentColor; }
 svg .pin { font-family: var(--mono); font-size: 11.5px; }
@@ -164,7 +165,10 @@ ol.steps li > div { min-width: 0; display: grid; gap: 2px; }
 .ac-path .n { border: 1.5px solid var(--live); color: var(--live); border-radius: 4px; padding: 3px 9px; background: var(--panel); font-weight: 500; }
 .ac-path .n.neu { border-color: var(--neutral); color: var(--neutral); }
 .ac-path .n.ht { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.ac-path .n.br { border-style: dashed; }
 .ac-path .ar { color: var(--ink-2); font-family: var(--mono); }
+.warn { border-left: 3px solid var(--accent); background: var(--hazard-bg); padding: 12px 16px; display: grid; gap: 6px; }
+.warn p { max-width: 80ch; }
 
 /* LCD mockups */
 .lcds { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 22px; }
@@ -201,16 +205,17 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
 <div class="wrap">
 
 <header>
-  <div class="eyebrow">Arduino · T형 열전대 · SSR · 16×2 LCD</div>
+  <div class="eyebrow">펌웨어 v1.4 · 회로도 rev 1.2</div>
   <h1>밴드히터 PID 컨트롤러</h1>
-  <p class="lede">열전대(현재 T형 1채널, 최대 4채널)로 온도를 읽고, 220V 400W 코일·밴드히터를 SSR로 시분할 제어하는 아두이노 PID 컨트롤러입니다. 회로도, 부품, 배선, 조작법, 전체 코드까지 이 페이지 하나에 담았습니다.</p>
+  <p class="lede">T형 열전대 4개로 온도를 읽고, 그중 하나를 기준으로 220V 400W 코일·밴드히터를 SSR로 시분할 제어하는 아두이노 PID 컨트롤러입니다. 회로도, 부품, 배선, 조작법, 전체 코드까지 이 페이지 하나에 담았습니다.</p>
   <dl class="specs">
     <div><dt>히터</dt><dd>220VAC 400W · 1.82A</dd></div>
-    <div><dt>센서</dt><dd>T형 열전대 1개 (최대 4)</dd></div>
-    <div><dt>앰프</dt><dd>MAX31856 (MAX6675 가능)</dd></div>
+    <div><dt>센서</dt><dd>T형 열전대 4개</dd></div>
+    <div><dt>앰프</dt><dd>MAX31856 4개</dd></div>
     <div><dt>출력</dt><dd>SSR 시분할 · 2초 주기</dd></div>
-    <div><dt>표시</dt><dd>16×2 LCD · I2C</dd></div>
-    <div><dt>보드</dt><dd>Arduino Uno / Nano</dd></div>
+    <div><dt>보호</dt><dd>누전차단기 · 퓨즈 · 비상정지 · 안전 릴레이 · 과열 서모스탯</dd></div>
+    <div><dt>표시</dt><dd>16×2 I2C LCD 3개</dd></div>
+    <div><dt>보드</dt><dd>Arduino Nano</dd></div>
   </dl>
   <nav class="toc" aria-label="목차">
     <a href="#schematic">회로도</a><a href="#pins">핀맵</a><a href="#bom">부품 목록</a><a href="#mains">220V 배선</a>
@@ -222,23 +227,23 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
 <aside class="hazard" aria-label="220V 안전">
   <h2><svg width="22" height="20" viewBox="0 0 22 20" aria-hidden="true"><path d="M11 1.5 L21 18.5 H1 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><line x1="11" y1="7.5" x2="11" y2="12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="11" cy="15.4" r="1.2" fill="currentColor"/></svg>220V 작업 전에 반드시</h2>
   <ul>
-    <li>배선은 항상 플러그를 뽑고 합니다. 220V 배선이 처음이면 전기 경험자에게 한 번 확인받으세요.</li>
-    <li><b>퓨즈(3A)와 PE 접지는 생략하지 마세요.</b> 히터 외피, 배럴, 금속 함체를 모두 접지합니다.</li>
-    <li>SSR은 고장 나면 대부분 <b>켜진 채로</b> 고장 납니다. 그러면 아두이노가 히터를 끌 수 없으니, 히터와 직렬로 <b>과열차단 서모스탯(TS1)</b>을 꼭 넣으세요. 코드의 안전 기능은 이 하드웨어 차단을 대신하지 못합니다.</li>
-    <li>SSR(SRH1-1210, 방열판 일체형)은 통풍되게 세로로 달고, 함체 안에서 220V 쪽과 5V 쪽 배선을 물리적으로 떨어뜨립니다.</li>
-    <li>처음 몇 번은 자리를 비우지 말고 지켜보세요.</li>
+    <li>배선은 항상 플러그를 뽑고 합니다. 스위치나 비상정지를 끈 것만으로는 부족합니다. 220V 배선이 처음이면 전기 경험자에게 한 번 확인받으세요.</li>
+    <li><b>누전차단기(CB1), 퓨즈(F1, 3.15A 속단), 비상정지(SW2), 안전 릴레이(K1), 과열 서모스탯(TS1), PE 접지는 하나도 생략하지 마세요.</b> 막는 고장이 서로 다릅니다.</li>
+    <li>SSR은 고장 나면 대부분 <b>켜진 채로</b> 고장 납니다. 정지하거나 고장을 감지하면 K1이 떨어져 히터를 끊습니다. 하지만 운전 중에 SSR이 붙으면 펌웨어는 어느 채널이든 350°C 이상이 되어야 과열로 차단합니다. 그보다 낮은 온도에서 막는 것은 <b>TS1</b>입니다.</li>
+    <li><b>비상정지는 히터 쪽만 끊습니다.</b> 아두이노는 켜져 있고 비상정지가 눌린 것을 모릅니다. 운전 상태에서 비상정지를 풀면 바로 다시 가열되니, 풀기 전에 RUN을 짧게 눌러 STOP으로 만듭니다.</li>
+    <li>SSR은 꺼져 있어도 누설전류가 흐릅니다(SRH1-1210은 최대 10mA). SSR이 OFF라고 해서 히터 단자를 만지면 안 됩니다.</li>
+    <li>SSR(SRH1-1210, 방열판 일체형)은 통풍되게 세로로 달고, 220V 쪽과 5V 쪽 배선을 물리적으로 떨어뜨립니다.</li>
+    <li>완성된 장치를 실물 히터로 시험한 기록은 아직 없습니다. 처음 몇 번은 자리를 비우지 말고 지켜보세요.</li>
   </ul>
 </aside>
 
 <section id="schematic">
   <div class="sec-head">
     <h2>회로도</h2>
-    <p class="muted">왼쪽은 5V 신호, 오른쪽 주황 점선 영역은 220V입니다. 두 영역이 만나는 곳은 SSR 내부의 광절연뿐입니다.</p>
+    <p class="muted">회로도 rev 1.2를 5V 쪽과 220V 쪽으로 나눠 그렸습니다. 두 쪽이 만나는 부품은 SSR, 안전 릴레이 K1, 5V 전원 HLK-PM01 세 개이고, 모두 안에서 절연되어 있습니다. 원본은 <code>kicad/coil_heater_pid.kicad_sch</code>, 부품 모양으로 그린 배선도는 <code>wiring_diagram.png</code>입니다.</p>
   </div>
   <figure class="bleed">
-    <div class="scroll"><svg class="schem" viewBox="0 0 1280 790" role="img" aria-label="밴드히터 PID 컨트롤러 회로도: MAX31856 모듈들이 SCK, SDI, SDO를 공유하고 CS는 각각 D10, D9, D8, D7로 아두이노에 연결된다. 아두이노 D6이 SSR 입력을 켜고, SSR은 220V L선을 퓨즈와 스위치 다음에서 끊어 과열 서모스탯과 밴드히터로 보낸다. 히터 열이 배럴을 거쳐 열전대로 돌아오며 제어 루프가 닫힌다."><defs><marker id="sc-heat" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah-heat" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<polygon class="zone" points="1092,78 1272,78 1272,716 990,716 990,380 920,380 920,280 1000,280 1000,178 1092,178"/>
-<text x="1264" y="706" text-anchor="end" class="t-ac strong">220V AC 영역 · 감전 주의</text>
+    <div class="scroll"><svg class="schem" viewBox="0 0 1080 796" role="img" aria-label="5V 쪽 회로도: MAX31856 모듈 4개가 SCK(D13), SDI(D4), SDO(D12)를 공유하고 CS는 D10, D9, D8, D7로 따로 연결된다. LCD 3개는 SDA(A4), SCL(A5)을 함께 쓴다. D5는 안전 릴레이 K1의 IN, D6은 SSR의 3/A1+로 가고 각각 10kΩ으로 GND에 풀다운한다. D11은 알람 LED, A0~A3은 버튼 SET, UP, DOWN, RUN이다."><defs><marker id="sc-heat" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah-heat" d="M0,0 L10,5 L0,10 z"/></marker></defs>
 <polyline class="w-tc" points="210,128 130,128 90,139"/>
 <polyline class="w-tc" points="210,150 130,150 90,139"/>
 <circle class="tip" cx="87" cy="139" r="4.2"/>
@@ -251,14 +256,19 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
 <text x="332" y="134" text-anchor="end" class="pin">SDI</text>
 <text x="332" y="150" text-anchor="end" class="pin">SDO</text>
 <text x="332" y="166" text-anchor="end" class="pin">CS</text>
-<text x="250" y="170" text-anchor="middle" class="pin-s">VCC</text>
+<text x="250" y="170" text-anchor="middle" class="pin-s">VIN</text>
 <text x="300" y="170" text-anchor="middle" class="pin-s">GND</text>
 <line class="w" x1="250" y1="176" x2="250" y2="188"/>
 <text x="250" y="200" text-anchor="middle" class="net">5V</text>
 <line class="w" x1="300" y1="176" x2="300" y2="186"/>
-<line class="gnd" x1="290" y1="186" x2="310" y2="186"/>
-<line class="gnd" x1="294" y1="190" x2="306" y2="190"/>
-<line class="gnd" x1="298" y1="194" x2="302" y2="194"/>
+<line class="gnd" x1="290" y1="186" x2="310" y2="186"/><line class="gnd" x1="294" y1="190" x2="306" y2="190"/><line class="gnd" x1="298" y1="194" x2="302" y2="194"/>
+<line class="w" x1="340" y1="114" x2="560" y2="114"/>
+<circle class="dot" cx="376" cy="114" r="3.2"/>
+<line class="w" x1="340" y1="130" x2="560" y2="130"/>
+<circle class="dot" cx="392" cy="130" r="3.2"/>
+<line class="w" x1="340" y1="146" x2="560" y2="146"/>
+<circle class="dot" cx="408" cy="146" r="3.2"/>
+<line class="w" x1="340" y1="162" x2="560" y2="162"/>
 <polyline class="w-tc" points="210,278 130,278 90,289"/>
 <polyline class="w-tc" points="210,300 130,300 90,289"/>
 <circle class="tip" cx="87" cy="289" r="4.2"/>
@@ -271,14 +281,19 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
 <text x="332" y="284" text-anchor="end" class="pin">SDI</text>
 <text x="332" y="300" text-anchor="end" class="pin">SDO</text>
 <text x="332" y="316" text-anchor="end" class="pin">CS</text>
-<text x="250" y="320" text-anchor="middle" class="pin-s">VCC</text>
+<text x="250" y="320" text-anchor="middle" class="pin-s">VIN</text>
 <text x="300" y="320" text-anchor="middle" class="pin-s">GND</text>
 <line class="w" x1="250" y1="326" x2="250" y2="338"/>
 <text x="250" y="350" text-anchor="middle" class="net">5V</text>
 <line class="w" x1="300" y1="326" x2="300" y2="336"/>
-<line class="gnd" x1="290" y1="336" x2="310" y2="336"/>
-<line class="gnd" x1="294" y1="340" x2="306" y2="340"/>
-<line class="gnd" x1="298" y1="344" x2="302" y2="344"/>
+<line class="gnd" x1="290" y1="336" x2="310" y2="336"/><line class="gnd" x1="294" y1="340" x2="306" y2="340"/><line class="gnd" x1="298" y1="344" x2="302" y2="344"/>
+<line class="w" x1="340" y1="264" x2="376" y2="264"/>
+<circle class="dot" cx="376" cy="264" r="3.2"/>
+<line class="w" x1="340" y1="280" x2="392" y2="280"/>
+<circle class="dot" cx="392" cy="280" r="3.2"/>
+<line class="w" x1="340" y1="296" x2="408" y2="296"/>
+<circle class="dot" cx="408" cy="296" r="3.2"/>
+<line class="w" x1="340" y1="312" x2="560" y2="312"/>
 <polyline class="w-tc" points="210,428 130,428 90,439"/>
 <polyline class="w-tc" points="210,450 130,450 90,439"/>
 <circle class="tip" cx="87" cy="439" r="4.2"/>
@@ -291,14 +306,19 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
 <text x="332" y="434" text-anchor="end" class="pin">SDI</text>
 <text x="332" y="450" text-anchor="end" class="pin">SDO</text>
 <text x="332" y="466" text-anchor="end" class="pin">CS</text>
-<text x="250" y="470" text-anchor="middle" class="pin-s">VCC</text>
+<text x="250" y="470" text-anchor="middle" class="pin-s">VIN</text>
 <text x="300" y="470" text-anchor="middle" class="pin-s">GND</text>
 <line class="w" x1="250" y1="476" x2="250" y2="488"/>
 <text x="250" y="500" text-anchor="middle" class="net">5V</text>
 <line class="w" x1="300" y1="476" x2="300" y2="486"/>
-<line class="gnd" x1="290" y1="486" x2="310" y2="486"/>
-<line class="gnd" x1="294" y1="490" x2="306" y2="490"/>
-<line class="gnd" x1="298" y1="494" x2="302" y2="494"/>
+<line class="gnd" x1="290" y1="486" x2="310" y2="486"/><line class="gnd" x1="294" y1="490" x2="306" y2="490"/><line class="gnd" x1="298" y1="494" x2="302" y2="494"/>
+<line class="w" x1="340" y1="414" x2="376" y2="414"/>
+<circle class="dot" cx="376" cy="414" r="3.2"/>
+<line class="w" x1="340" y1="430" x2="392" y2="430"/>
+<circle class="dot" cx="392" cy="430" r="3.2"/>
+<line class="w" x1="340" y1="446" x2="408" y2="446"/>
+<circle class="dot" cx="408" cy="446" r="3.2"/>
+<line class="w" x1="340" y1="462" x2="560" y2="462"/>
 <polyline class="w-tc" points="210,578 130,578 90,589"/>
 <polyline class="w-tc" points="210,600 130,600 90,589"/>
 <circle class="tip" cx="87" cy="589" r="4.2"/>
@@ -311,53 +331,32 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
 <text x="332" y="584" text-anchor="end" class="pin">SDI</text>
 <text x="332" y="600" text-anchor="end" class="pin">SDO</text>
 <text x="332" y="616" text-anchor="end" class="pin">CS</text>
-<text x="250" y="620" text-anchor="middle" class="pin-s">VCC</text>
+<text x="250" y="620" text-anchor="middle" class="pin-s">VIN</text>
 <text x="300" y="620" text-anchor="middle" class="pin-s">GND</text>
 <line class="w" x1="250" y1="626" x2="250" y2="638"/>
 <text x="250" y="650" text-anchor="middle" class="net">5V</text>
 <line class="w" x1="300" y1="626" x2="300" y2="636"/>
-<line class="gnd" x1="290" y1="636" x2="310" y2="636"/>
-<line class="gnd" x1="294" y1="640" x2="306" y2="640"/>
-<line class="gnd" x1="298" y1="644" x2="302" y2="644"/>
-<line class="w" x1="376" y1="114" x2="376" y2="564"/>
-<line class="w" x1="392" y1="130" x2="392" y2="580"/>
-<line class="w" x1="408" y1="146" x2="408" y2="596"/>
-<line class="w" x1="340" y1="114" x2="560" y2="114"/>
-<circle class="dot" cx="376" cy="114" r="3.2"/>
-<line class="w" x1="340" y1="130" x2="560" y2="130"/>
-<circle class="dot" cx="392" cy="130" r="3.2"/>
-<line class="w" x1="340" y1="146" x2="560" y2="146"/>
-<circle class="dot" cx="408" cy="146" r="3.2"/>
-<line class="w" x1="340" y1="162" x2="560" y2="162"/>
-<line class="w" x1="340" y1="264" x2="376" y2="264"/>
-<circle class="dot" cx="376" cy="264" r="3.2"/>
-<line class="w" x1="340" y1="280" x2="392" y2="280"/>
-<circle class="dot" cx="392" cy="280" r="3.2"/>
-<line class="w" x1="340" y1="296" x2="408" y2="296"/>
-<circle class="dot" cx="408" cy="296" r="3.2"/>
-<line class="w" x1="340" y1="312" x2="560" y2="312"/>
-<line class="w" x1="340" y1="414" x2="376" y2="414"/>
-<circle class="dot" cx="376" cy="414" r="3.2"/>
-<line class="w" x1="340" y1="430" x2="392" y2="430"/>
-<circle class="dot" cx="392" cy="430" r="3.2"/>
-<line class="w" x1="340" y1="446" x2="408" y2="446"/>
-<circle class="dot" cx="408" cy="446" r="3.2"/>
-<line class="w" x1="340" y1="462" x2="560" y2="462"/>
+<line class="gnd" x1="290" y1="636" x2="310" y2="636"/><line class="gnd" x1="294" y1="640" x2="306" y2="640"/><line class="gnd" x1="298" y1="644" x2="302" y2="644"/>
 <line class="w" x1="340" y1="564" x2="376" y2="564"/>
 <line class="w" x1="340" y1="580" x2="392" y2="580"/>
 <line class="w" x1="340" y1="596" x2="408" y2="596"/>
 <line class="w" x1="340" y1="612" x2="560" y2="612"/>
+<line class="w" x1="376" y1="114" x2="376" y2="564"/>
+<line class="w" x1="392" y1="130" x2="392" y2="580"/>
+<line class="w" x1="408" y1="146" x2="408" y2="596"/>
 <text x="392" y="642" text-anchor="middle" class="sub">SCK · SDI · SDO 공통 버스</text>
-<polyline class="w-heat" points="1070,598 1070,768 56,768 56,139"/>
+<rect class="heater" x="872" y="750" width="168" height="34" rx="8"/>
+<text x="956" y="771" text-anchor="middle" class="strong">밴드히터 (아래 220V 회로도)</text>
+<polyline class="w-heat" points="872,767 56,767 56,139"/>
 <line class="w-heat" x1="56" y1="139" x2="79" y2="139" marker-end="url(#sc-heat)"/>
 <line class="w-heat" x1="56" y1="289" x2="79" y2="289" marker-end="url(#sc-heat)"/>
 <line class="w-heat" x1="56" y1="439" x2="79" y2="439" marker-end="url(#sc-heat)"/>
 <line class="w-heat" x1="56" y1="589" x2="79" y2="589" marker-end="url(#sc-heat)"/>
-<text x="563" y="761" text-anchor="middle" class="t-ac">열 전달: 히터 → 배럴 → 열전대 (이 경로로 제어 루프가 닫힘)</text>
+<text x="480" y="759" text-anchor="middle" class="t-ac">열 전달: 히터 → 배럴 → 열전대 (이 경로로 제어 루프가 닫힘)</text>
 <rect class="mcu" x="560" y="60" width="180" height="620" rx="6"/>
-<text x="650" y="84" text-anchor="middle" class="title">Arduino</text>
-<text x="650" y="100" text-anchor="middle" class="sub">Uno / Nano</text>
-<text x="650" y="400" text-anchor="middle" class="sub">ATmega328P</text>
+<text x="650" y="82" text-anchor="middle" class="title">Arduino Nano</text>
+<text x="650" y="230" text-anchor="middle" class="sub">ATmega328P</text>
+<text x="650" y="246" text-anchor="middle" class="sub">(Uno도 코드 동일)</text>
 <text x="570" y="118" text-anchor="start" class="pin">D13 · SCK</text>
 <text x="570" y="134" text-anchor="start" class="pin">D4 · SDI</text>
 <text x="570" y="150" text-anchor="start" class="pin">D12 · SDO</text>
@@ -365,146 +364,311 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
 <text x="570" y="316" text-anchor="start" class="pin">D9 · CS2</text>
 <text x="570" y="466" text-anchor="start" class="pin">D8 · CS3</text>
 <text x="570" y="616" text-anchor="start" class="pin">D7 · CS4</text>
-<text x="730" y="124" text-anchor="end" class="pin">SDA · A4</text>
-<text x="730" y="142" text-anchor="end" class="pin">SCL · A5</text>
-<text x="730" y="310" text-anchor="end" class="pin">SSR · D6</text>
-<text x="730" y="434" text-anchor="end" class="pin">ALARM · D11</text>
-<text x="730" y="504" text-anchor="end" class="pin">SET · A0</text>
-<text x="730" y="534" text-anchor="end" class="pin">UP · A1</text>
-<text x="730" y="564" text-anchor="end" class="pin">DOWN · A2</text>
-<text x="730" y="594" text-anchor="end" class="pin">RUN · A3</text>
+<text x="730" y="118" text-anchor="end" class="pin">SDA · A4</text>
+<text x="730" y="136" text-anchor="end" class="pin">SCL · A5</text>
+<text x="730" y="414" text-anchor="end" class="pin">K1 · D5</text>
+<text x="730" y="490" text-anchor="end" class="pin">SSR · D6</text>
+<text x="730" y="554" text-anchor="end" class="pin">ALARM · D11</text>
+<text x="730" y="588" text-anchor="end" class="pin">SET · A0</text>
+<text x="730" y="610" text-anchor="end" class="pin">UP · A1</text>
+<text x="730" y="632" text-anchor="end" class="pin">DOWN · A2</text>
+<text x="730" y="654" text-anchor="end" class="pin">RUN · A3</text>
 <text x="620" y="672" text-anchor="middle" class="pin-s">5V</text>
 <text x="680" y="672" text-anchor="middle" class="pin-s">GND</text>
 <line class="w" x1="620" y1="680" x2="620" y2="694"/>
 <text x="620" y="706" text-anchor="middle" class="net">5V</text>
 <line class="w" x1="680" y1="680" x2="680" y2="692"/>
-<line class="gnd" x1="670" y1="692" x2="690" y2="692"/>
-<line class="gnd" x1="674" y1="696" x2="686" y2="696"/>
-<line class="gnd" x1="678" y1="700" x2="682" y2="700"/>
-<text x="650" y="738" text-anchor="middle" class="sub">전원: USB 5V 또는 HLK-PM01 (220V→5V)</text>
-<line class="w" x1="740" y1="120" x2="820" y2="120"/>
-<line class="w" x1="740" y1="138" x2="820" y2="138"/>
-<text x="920" y="82" text-anchor="middle" class="strong">LCD 16×2 + I2C 백팩 (주소 0x27)</text>
-<rect class="box" x="820" y="92" width="200" height="78" rx="4"/>
-<rect class="lcd-scr" x="862" y="102" width="150" height="42" rx="2"/>
-<text x="868" y="119" text-anchor="start" class="lcd-txt">P198.5*S200  45%</text>
-<text x="868" y="136" text-anchor="start" class="lcd-txt">198&lt;195 203 191</text>
-<text x="828" y="124" text-anchor="start" class="pin">SDA</text>
-<text x="828" y="142" text-anchor="start" class="pin">SCL</text>
-<text x="880" y="163" text-anchor="middle" class="pin-s">VCC</text>
-<text x="960" y="163" text-anchor="middle" class="pin-s">GND</text>
-<line class="w" x1="880" y1="170" x2="880" y2="182"/>
-<text x="880" y="194" text-anchor="middle" class="net">5V</text>
-<line class="w" x1="960" y1="170" x2="960" y2="180"/>
-<line class="gnd" x1="950" y1="180" x2="970" y2="180"/>
-<line class="gnd" x1="954" y1="184" x2="966" y2="184"/>
-<line class="gnd" x1="958" y1="188" x2="962" y2="188"/>
-<line class="w" x1="740" y1="306" x2="850" y2="306"/>
-<line class="w" x1="850" y1="354" x2="790" y2="354"/>
-<circle class="dot" cx="790" cy="306" r="3.2"/>
-<circle class="dot" cx="790" cy="354" r="3.2"/>
-<line class="w" x1="790" y1="306" x2="790" y2="316"/>
-<rect class="res" x="785" y="316" width="10" height="28" rx="1"/>
-<line class="w" x1="790" y1="344" x2="790" y2="354"/>
-<text x="778" y="334" text-anchor="end" class="sub">10kΩ</text>
-<line class="w" x1="790" y1="354" x2="790" y2="368"/>
-<line class="gnd" x1="780" y1="368" x2="800" y2="368"/>
-<line class="gnd" x1="784" y1="372" x2="796" y2="372"/>
-<line class="gnd" x1="788" y1="376" x2="792" y2="376"/>
-<text x="920" y="272" text-anchor="middle" class="title">SSR-25DA</text>
-<rect class="box" x="850" y="280" width="140" height="100" rx="4"/>
-<line class="divider" x1="920" y1="280" x2="920" y2="380"/>
-<text x="858" y="310" text-anchor="start" class="pin">3 (+)</text>
-<text x="858" y="358" text-anchor="start" class="pin">4 (−)</text>
-<text x="982" y="310" text-anchor="end" class="pin">1</text>
-<text x="982" y="358" text-anchor="end" class="pin">2</text>
-<text x="885" y="336" text-anchor="middle" class="sub">DC 입력</text>
-<text x="955" y="336" text-anchor="middle" class="sub">AC 출력</text>
-<text x="920" y="398" text-anchor="middle" class="sub">제로크로스 · 방열판 필수</text>
-<line class="w" x1="740" y1="430" x2="780" y2="430"/>
-<rect class="res" x="780" y="425" width="30" height="10" rx="1"/>
-<text x="795" y="419" text-anchor="middle" class="sub">220Ω</text>
-<line class="w" x1="810" y1="430" x2="832" y2="430"/>
-<polygon class="led" points="832,421 832,439 848,430"/>
-<line class="w" x1="848" y1="421" x2="848" y2="439"/>
-<line class="w" x1="848" y1="430" x2="880" y2="430"/>
-<line class="w" x1="880" y1="430" x2="880" y2="442"/>
-<line class="gnd" x1="870" y1="442" x2="890" y2="442"/>
-<line class="gnd" x1="874" y1="446" x2="886" y2="446"/>
-<line class="gnd" x1="878" y1="450" x2="882" y2="450"/>
-<text x="840" y="462" text-anchor="middle" class="sub">LED·부저 (선택)</text>
-<text x="820" y="484" text-anchor="middle" class="sub">버튼 (누르면 GND)</text>
-<line class="w" x1="740" y1="500" x2="800" y2="500"/>
-<circle class="term" cx="803" cy="500" r="2.6"/>
-<line class="w" x1="805" y1="499" x2="834" y2="490"/>
-<circle class="term" cx="837" cy="500" r="2.6"/>
-<line class="w" x1="840" y1="500" x2="870" y2="500"/>
-<line class="w" x1="740" y1="530" x2="800" y2="530"/>
-<circle class="term" cx="803" cy="530" r="2.6"/>
-<line class="w" x1="805" y1="529" x2="834" y2="520"/>
-<circle class="term" cx="837" cy="530" r="2.6"/>
-<line class="w" x1="840" y1="530" x2="870" y2="530"/>
-<line class="w" x1="740" y1="560" x2="800" y2="560"/>
-<circle class="term" cx="803" cy="560" r="2.6"/>
-<line class="w" x1="805" y1="559" x2="834" y2="550"/>
-<circle class="term" cx="837" cy="560" r="2.6"/>
-<line class="w" x1="840" y1="560" x2="870" y2="560"/>
-<line class="w" x1="740" y1="590" x2="800" y2="590"/>
-<circle class="term" cx="803" cy="590" r="2.6"/>
-<line class="w" x1="805" y1="589" x2="834" y2="580"/>
-<circle class="term" cx="837" cy="590" r="2.6"/>
-<line class="w" x1="840" y1="590" x2="870" y2="590"/>
-<line class="w" x1="870" y1="500" x2="870" y2="606"/>
-<circle class="dot" cx="870" cy="530" r="3.2"/>
-<circle class="dot" cx="870" cy="560" r="3.2"/>
-<circle class="dot" cx="870" cy="590" r="3.2"/>
-<line class="w" x1="870" y1="606" x2="870" y2="606"/>
-<line class="gnd" x1="860" y1="606" x2="880" y2="606"/>
-<line class="gnd" x1="864" y1="610" x2="876" y2="610"/>
-<line class="gnd" x1="868" y1="614" x2="872" y2="614"/>
-<rect class="box" x="1120" y="96" width="140" height="64" rx="4"/>
-<text x="1190" y="119" text-anchor="middle" class="title">AC 220V 60Hz</text>
-<text x="1190" y="135" text-anchor="middle" class="sub">전원 입력</text>
-<text x="1150" y="154" text-anchor="middle" class="pin-s">L</text>
-<text x="1195" y="154" text-anchor="middle" class="pin-s">N</text>
-<text x="1240" y="154" text-anchor="middle" class="pin-s">PE</text>
-<text x="1158" y="186" text-anchor="start" class="t-l strong">L</text>
-<text x="1203" y="186" text-anchor="start" class="t-n strong">N</text>
-<text x="1248" y="186" text-anchor="start" class="t-pe strong">PE</text>
-<polyline class="w-l" points="1150,160 1150,200 1132,200"/>
-<rect class="fuse" x="1092" y="194" width="40" height="12" rx="1"/>
-<line class="w-l thin" x1="1092" y1="200" x2="1132" y2="200"/>
-<text x="1112" y="188" text-anchor="middle" class="sub">F1 3A</text>
-<line class="w-l" x1="1092" y1="200" x2="1071" y2="200"/>
-<circle class="term-l" cx="1068" cy="200" r="2.6"/>
-<line class="w-l" x1="1040" y1="199" x2="1066" y2="186"/>
-<circle class="term-l" cx="1040" cy="200" r="2.6"/>
-<text x="1054" y="180" text-anchor="middle" class="sub">S1</text>
-<polyline class="w-l" points="1037,200 1010,200 1010,306 990,306"/>
-<polyline class="w-l" points="990,354 1010,354 1010,432"/>
-<rect class="box" x="998" y="432" width="24" height="36" rx="3"/>
-<text x="1010" y="455" text-anchor="middle" class="strong">t°</text>
-<text x="1030" y="447" text-anchor="start" class="sub">TS1 과열차단 (NC)</text>
-<text x="1030" y="462" text-anchor="start" class="sub">목표온도 +30~50°C</text>
-<polyline class="w-l" points="1010,468 1010,540 1066,540"/>
-<rect class="heater" x="1050" y="516" width="140" height="82" rx="10"/>
-<polyline class="el" points="1066,540 1072,528 1084,552 1096,528 1108,552 1120,528 1132,552 1144,528 1156,552 1168,528 1174,540"/>
-<text x="1120" y="574" text-anchor="middle" class="strong">밴드히터 400W</text>
-<text x="1120" y="589" text-anchor="middle" class="sub">약 121Ω · 1.82A</text>
-<polyline class="w-n" points="1174,540 1195,540 1195,160"/>
-<polyline class="w-pe" points="1240,160 1240,640 1150,640 1150,598"/>
-<circle class="dot-pe" cx="1150" cy="598" r="3.2"/>
-<line class="w" x1="1240" y1="640" x2="1240" y2="652"/>
-<line class="gnd" x1="1230" y1="652" x2="1250" y2="652"/>
-<line class="gnd" x1="1234" y1="656" x2="1246" y2="656"/>
-<line class="gnd" x1="1238" y1="660" x2="1242" y2="660"/>
-<text x="1264" y="686" text-anchor="end" class="t-pe">PE: 히터 외피 · 배럴 · 함체</text></svg></div>
+<line class="gnd" x1="670" y1="692" x2="690" y2="692"/><line class="gnd" x1="674" y1="696" x2="686" y2="696"/><line class="gnd" x1="678" y1="700" x2="682" y2="700"/>
+<text x="650" y="730" text-anchor="middle" class="sub">5V 전원: HLK-PM01 (220V 회로도) 또는 USB</text>
+<text x="950" y="32" text-anchor="middle" class="strong">LCD 1 제어 화면 (0x27)</text>
+<rect class="box" x="850" y="40" width="200" height="74" rx="4"/>
+<rect class="lcd-scr" x="892" y="48" width="150" height="42" rx="2"/>
+<text x="898" y="65" text-anchor="start" class="lcd-txt" xml:space="preserve">SP150.0 PV148.7</text>
+<text x="898" y="82" text-anchor="start" class="lcd-txt" xml:space="preserve">RUN  OUT 45% TC4</text>
+<text x="856" y="68" text-anchor="start" class="pin">SDA</text>
+<text x="856" y="86" text-anchor="start" class="pin">SCL</text>
+<text x="910" y="108" text-anchor="middle" class="pin-s">VCC</text>
+<text x="990" y="108" text-anchor="middle" class="pin-s">GND</text>
+<line class="w" x1="910" y1="114" x2="910" y2="122"/>
+<text x="910" y="133" text-anchor="middle" class="net">5V</text>
+<line class="w" x1="990" y1="114" x2="990" y2="122"/>
+<line class="gnd" x1="980" y1="122" x2="1000" y2="122"/><line class="gnd" x1="984" y1="126" x2="996" y2="126"/><line class="gnd" x1="988" y1="130" x2="992" y2="130"/>
+<line class="w" x1="790" y1="64" x2="850" y2="64"/>
+<line class="w" x1="810" y1="82" x2="850" y2="82"/>
+<text x="950" y="154" text-anchor="middle" class="strong">LCD 2 열전대 (0x26, A0 이음)</text>
+<rect class="box" x="850" y="162" width="200" height="74" rx="4"/>
+<rect class="lcd-scr" x="892" y="170" width="150" height="42" rx="2"/>
+<text x="898" y="187" text-anchor="start" class="lcd-txt" xml:space="preserve">1:132.1 2:128.4</text>
+<text x="898" y="204" text-anchor="start" class="lcd-txt" xml:space="preserve">3:121.5 4&gt;148.7</text>
+<text x="856" y="190" text-anchor="start" class="pin">SDA</text>
+<text x="856" y="208" text-anchor="start" class="pin">SCL</text>
+<text x="910" y="230" text-anchor="middle" class="pin-s">VCC</text>
+<text x="990" y="230" text-anchor="middle" class="pin-s">GND</text>
+<line class="w" x1="910" y1="236" x2="910" y2="244"/>
+<text x="910" y="255" text-anchor="middle" class="net">5V</text>
+<line class="w" x1="990" y1="236" x2="990" y2="244"/>
+<line class="gnd" x1="980" y1="244" x2="1000" y2="244"/><line class="gnd" x1="984" y1="248" x2="996" y2="248"/><line class="gnd" x1="988" y1="252" x2="992" y2="252"/>
+<line class="w" x1="790" y1="186" x2="850" y2="186"/>
+<line class="w" x1="810" y1="204" x2="850" y2="204"/>
+<text x="950" y="276" text-anchor="middle" class="strong">LCD 3 220V 상태 (0x25, A1 이음)</text>
+<rect class="box" x="850" y="284" width="200" height="74" rx="4"/>
+<rect class="lcd-scr" x="892" y="292" width="150" height="42" rx="2"/>
+<text x="898" y="309" text-anchor="start" class="lcd-txt" xml:space="preserve">R:ON  S:ON   45%</text>
+<text x="898" y="326" text-anchor="start" class="lcd-txt" xml:space="preserve">180W 123Wh 01:23</text>
+<text x="856" y="312" text-anchor="start" class="pin">SDA</text>
+<text x="856" y="330" text-anchor="start" class="pin">SCL</text>
+<text x="910" y="352" text-anchor="middle" class="pin-s">VCC</text>
+<text x="990" y="352" text-anchor="middle" class="pin-s">GND</text>
+<line class="w" x1="910" y1="358" x2="910" y2="366"/>
+<text x="910" y="377" text-anchor="middle" class="net">5V</text>
+<line class="w" x1="990" y1="358" x2="990" y2="366"/>
+<line class="gnd" x1="980" y1="366" x2="1000" y2="366"/><line class="gnd" x1="984" y1="370" x2="996" y2="370"/><line class="gnd" x1="988" y1="374" x2="992" y2="374"/>
+<line class="w" x1="790" y1="308" x2="850" y2="308"/>
+<line class="w" x1="810" y1="326" x2="850" y2="326"/>
+<line class="w" x1="740" y1="114" x2="790" y2="114"/>
+<line class="w" x1="740" y1="132" x2="810" y2="132"/>
+<line class="w" x1="790" y1="64" x2="790" y2="308"/>
+<line class="w" x1="810" y1="82" x2="810" y2="326"/>
+<circle class="dot" cx="790" cy="114" r="3.2"/>
+<circle class="dot" cx="810" cy="132" r="3.2"/>
+<circle class="dot" cx="790" cy="186" r="3.2"/>
+<circle class="dot" cx="810" cy="204" r="3.2"/>
+<polygon class="zone" points="955,390 1066,390 1066,532 955,532"/>
+<line class="w" x1="740" y1="410" x2="850" y2="410"/>
+<circle class="dot" cx="770" cy="410" r="3.2"/>
+<line class="w" x1="770" y1="410" x2="770" y2="418"/>
+<rect class="res" x="765" y="418" width="10" height="24" rx="1"/>
+<line class="w" x1="770" y1="442" x2="770" y2="448"/>
+<line class="gnd" x1="760" y1="448" x2="780" y2="448"/><line class="gnd" x1="764" y1="452" x2="776" y2="452"/><line class="gnd" x1="768" y1="456" x2="772" y2="456"/>
+<text x="780" y="434" text-anchor="start" class="sub">R2 10kΩ</text>
+<line class="w" x1="740" y1="486" x2="850" y2="486"/>
+<circle class="dot" cx="770" cy="486" r="3.2"/>
+<line class="w" x1="770" y1="486" x2="770" y2="494"/>
+<rect class="res" x="765" y="494" width="10" height="24" rx="1"/>
+<line class="w" x1="770" y1="518" x2="770" y2="524"/>
+<line class="gnd" x1="760" y1="524" x2="780" y2="524"/><line class="gnd" x1="764" y1="528" x2="776" y2="528"/><line class="gnd" x1="768" y1="532" x2="772" y2="532"/>
+<text x="780" y="510" text-anchor="start" class="sub">R1 10kΩ</text>
+<rect class="box" x="850" y="396" width="200" height="60" rx="4"/>
+<line class="divider" x1="955" y1="396" x2="955" y2="456"/>
+<text x="856" y="414" text-anchor="start" class="pin">IN</text>
+<text x="856" y="430" text-anchor="start" class="pin">VCC</text>
+<text x="856" y="446" text-anchor="start" class="pin">GND</text>
+<text x="918" y="422" text-anchor="middle" class="strong">안전 릴레이</text>
+<text x="918" y="438" text-anchor="middle" class="strong">K1</text>
+<text x="1042" y="418" text-anchor="end" class="pin">COM</text>
+<text x="1042" y="442" text-anchor="end" class="pin">NO</text>
+<line class="w" x1="842" y1="426" x2="850" y2="426"/>
+<text x="840" y="430" text-anchor="end" class="net">5V</text>
+<line class="w" x1="842" y1="442" x2="850" y2="442"/>
+<text x="840" y="449" text-anchor="end" class="net">GND</text>
+<rect class="box" x="850" y="468" width="200" height="58" rx="4"/>
+<line class="divider" x1="955" y1="468" x2="955" y2="526"/>
+<text x="856" y="490" text-anchor="start" class="pin">3/A1+</text>
+<text x="856" y="514" text-anchor="start" class="pin">4/A2−</text>
+<text x="926" y="496" text-anchor="middle" class="strong">SSR</text>
+<text x="926" y="510" text-anchor="middle" class="sub">SRH1</text>
+<text x="1042" y="490" text-anchor="end" class="pin">2/L1</text>
+<text x="1042" y="514" text-anchor="end" class="pin">1/T1</text>
+<line class="w" x1="842" y1="510" x2="850" y2="510"/>
+<text x="840" y="521" text-anchor="end" class="net">GND</text>
+<text x="1008" y="545" text-anchor="middle" class="t-ac">220V 접점: 아래 그림</text>
+<line class="w" x1="740" y1="550" x2="776" y2="550"/>
+<rect class="res" x="776" y="545" width="30" height="10" rx="1"/>
+<text x="791" y="566" text-anchor="middle" class="sub">R3 220Ω</text>
+<line class="w" x1="806" y1="550" x2="826" y2="550"/>
+<polygon class="led" points="826,541 826,559 842,550"/>
+<line class="w" x1="842" y1="541" x2="842" y2="559"/>
+<line class="w" x1="842" y1="550" x2="872" y2="550"/>
+<line class="w" x1="872" y1="550" x2="872" y2="554"/>
+<line class="gnd" x1="862" y1="554" x2="882" y2="554"/><line class="gnd" x1="866" y1="558" x2="878" y2="558"/><line class="gnd" x1="870" y1="562" x2="874" y2="562"/>
+<text x="888" y="562" text-anchor="start" class="sub">알람 LED (선택)</text>
+<line class="w" x1="740" y1="584" x2="800" y2="584"/>
+<circle class="term" cx="803" cy="584" r="2.6"/>
+<line class="w" x1="805" y1="583" x2="834" y2="575"/>
+<circle class="term" cx="837" cy="584" r="2.6"/>
+<line class="w" x1="840" y1="584" x2="872" y2="584"/>
+<circle class="dot" cx="872" cy="584" r="3.2"/>
+<line class="w" x1="740" y1="606" x2="800" y2="606"/>
+<circle class="term" cx="803" cy="606" r="2.6"/>
+<line class="w" x1="805" y1="605" x2="834" y2="597"/>
+<circle class="term" cx="837" cy="606" r="2.6"/>
+<line class="w" x1="840" y1="606" x2="872" y2="606"/>
+<circle class="dot" cx="872" cy="606" r="3.2"/>
+<line class="w" x1="740" y1="628" x2="800" y2="628"/>
+<circle class="term" cx="803" cy="628" r="2.6"/>
+<line class="w" x1="805" y1="627" x2="834" y2="619"/>
+<circle class="term" cx="837" cy="628" r="2.6"/>
+<line class="w" x1="840" y1="628" x2="872" y2="628"/>
+<circle class="dot" cx="872" cy="628" r="3.2"/>
+<line class="w" x1="740" y1="650" x2="800" y2="650"/>
+<circle class="term" cx="803" cy="650" r="2.6"/>
+<line class="w" x1="805" y1="649" x2="834" y2="641"/>
+<circle class="term" cx="837" cy="650" r="2.6"/>
+<line class="w" x1="840" y1="650" x2="872" y2="650"/>
+<circle class="dot" cx="872" cy="650" r="3.2"/>
+<line class="w" x1="872" y1="584" x2="872" y2="664"/>
+<line class="gnd" x1="862" y1="664" x2="882" y2="664"/><line class="gnd" x1="866" y1="668" x2="878" y2="668"/><line class="gnd" x1="870" y1="672" x2="874" y2="672"/>
+<text x="888" y="621" text-anchor="start" class="sub">버튼 4개 (누르면 GND, 내부 풀업)</text></svg></div>
+    <figcaption><b>5V 쪽.</b> MAX31856 모듈은 SCK(D13), SDI(D4), SDO(D12)를 함께 쓰고 CS만 D10·D9·D8·D7로 따로 갑니다. 점(●)이 찍힌 곳만 연결이고, 점 없이 교차하는 선은 연결되지 않습니다. “5V”, “GND” 표시와 접지 기호는 각각 아두이노 5V, GND에 모두 연결합니다. 화면 숫자는 제어 기준이 TC4일 때의 예입니다.</figcaption>
+  </figure>
+  <figure class="bleed">
+    <div class="scroll"><svg class="schem schem-ac" viewBox="0 0 1280 566" role="img" aria-label="220V 회로도: 플러그 J1의 L이 누전차단기 CB1, 퓨즈 F1 3.15A 속단, 메인 스위치 SW1을 지난다. 그 뒤에서 서지 흡수기 RV1이 L과 N 사이에, 퓨즈 F2 0.5A를 거친 HLK-PM01이 분기한다. L은 이어서 비상정지 SW2, 안전 릴레이 K1의 COM과 NO, SSR의 2/L1과 1/T1, 과열 서모스탯 TS1을 지나 히터로 간다. 히터의 다른 쪽은 N으로 돌아와 메인 스위치와 누전차단기를 거친다. PE는 히터 금속 몸체, 배럴, 금속 함체에 연결한다. 5V 쪽과 220V 쪽의 경계를 넘는 부품은 HLK-PM01, K1, SSR 세 개다.">
+<polygon class="zone" points="12,110 1268,110 1268,552 12,552"/>
+<text x="24" y="36" text-anchor="start" class="strong">5V 쪽 (아두이노)</text>
+<text x="24" y="100" text-anchor="start" class="t-ac strong">절연 경계</text>
+<text x="1256" y="134" text-anchor="end" class="t-ac strong">220V AC · 감전 주의</text>
+<line class="w-l" x1="104" y1="240" x2="132" y2="240"/>
+<line class="w-l" x1="212" y1="240" x2="236" y2="240"/>
+<line class="w-l" x1="284" y1="240" x2="312" y2="240"/>
+<line class="w-l" x1="382" y1="240" x2="646" y2="240"/>
+<line class="w-l" x1="692" y1="240" x2="740" y2="240"/>
+<line class="w-l" x1="860" y1="240" x2="900" y2="240"/>
+<line class="w-l" x1="1020" y1="240" x2="1056" y2="240"/>
+<line class="w-l" x1="1096" y1="240" x2="1185" y2="240"/>
+<line class="w-l" x1="1185" y1="240" x2="1185" y2="296"/>
+<line class="w-n" x1="104" y1="440" x2="132" y2="440"/>
+<line class="w-n" x1="212" y1="440" x2="312" y2="440"/>
+<line class="w-n" x1="382" y1="440" x2="1185" y2="440"/>
+<line class="w-n" x1="1185" y1="392" x2="1185" y2="440"/>
+<polyline class="w-pe" points="104,510 1250,510 1250,344 1232,344"/>
+<circle class="dot-pe" cx="1232" cy="344" r="3.2"/>
+<text x="1120" y="532" text-anchor="middle" class="t-pe">PE: 히터 금속 몸체 · 배럴(노즐) · 금속 함체</text>
+<rect class="box" x="24" y="196" width="80" height="338" rx="4"/>
+<text x="64" y="216" text-anchor="middle" class="title">J1</text>
+<text x="64" y="336" text-anchor="middle" class="sub">220V</text>
+<text x="64" y="351" text-anchor="middle" class="sub">플러그</text>
+<text x="96" y="244" text-anchor="end" class="pin">L</text>
+<text x="96" y="444" text-anchor="end" class="pin">N</text>
+<text x="96" y="514" text-anchor="end" class="pin">PE</text>
+<rect class="box" x="132" y="200" width="80" height="268" rx="4"/>
+<text x="172.0" y="156" text-anchor="middle" class="title">CB1</text>
+<text x="172.0" y="172" text-anchor="middle" class="sub">누전차단기</text>
+<text x="172.0" y="187" text-anchor="middle" class="sub">2P 30mA</text>
+<line class="w-l" x1="132" y1="240" x2="150" y2="240"/>
+<line class="w-l" x1="194" y1="240" x2="212" y2="240"/>
+<circle class="term" cx="152" cy="240" r="2.6"/>
+<circle class="term" cx="192" cy="240" r="2.6"/>
+<line class="w-l" x1="154" y1="239" x2="190" y2="224"/>
+<line class="w-n" x1="132" y1="440" x2="150" y2="440"/>
+<line class="w-n" x1="194" y1="440" x2="212" y2="440"/>
+<circle class="term" cx="152" cy="440" r="2.6"/>
+<circle class="term" cx="192" cy="440" r="2.6"/>
+<line class="w-n" x1="154" y1="439" x2="190" y2="424"/>
+<line class="divider" x1="172.0" y1="232" x2="172.0" y2="432"/>
+<rect class="box" x="312" y="200" width="70" height="268" rx="4"/>
+<text x="347.0" y="156" text-anchor="middle" class="title">SW1</text>
+<text x="347.0" y="172" text-anchor="middle" class="sub">메인 스위치</text>
+<text x="347.0" y="187" text-anchor="middle" class="sub">2P 250V 10A</text>
+<line class="w-l" x1="312" y1="240" x2="330" y2="240"/>
+<line class="w-l" x1="364" y1="240" x2="382" y2="240"/>
+<circle class="term" cx="332" cy="240" r="2.6"/>
+<circle class="term" cx="362" cy="240" r="2.6"/>
+<line class="w-l" x1="334" y1="239" x2="360" y2="224"/>
+<line class="w-n" x1="312" y1="440" x2="330" y2="440"/>
+<line class="w-n" x1="364" y1="440" x2="382" y2="440"/>
+<circle class="term" cx="332" cy="440" r="2.6"/>
+<circle class="term" cx="362" cy="440" r="2.6"/>
+<line class="w-n" x1="334" y1="439" x2="360" y2="424"/>
+<line class="divider" x1="347.0" y1="232" x2="347.0" y2="432"/>
+<rect class="fuse" x="236" y="233" width="48" height="14" rx="1"/>
+<line class="w-l thin" x1="236" y1="240" x2="284" y2="240"/>
+<text x="260" y="224" text-anchor="middle" class="strong">F1</text>
+<text x="260" y="264" text-anchor="middle" class="sub">3.15A 속단</text>
+<text x="260" y="278" text-anchor="middle" class="sub">세라믹</text>
+<text x="260" y="292" text-anchor="middle" class="sub">5×20</text>
+<circle class="dot" cx="444" cy="240" r="3.2"/>
+<circle class="dot" cx="444" cy="440" r="3.2"/>
+<line class="w-l" x1="444" y1="240" x2="444" y2="318"/>
+<line class="w-n" x1="444" y1="362" x2="444" y2="440"/>
+<rect class="res" x="437" y="318" width="14" height="44" rx="1"/>
+<line class="w" x1="430" y1="366" x2="458" y2="314"/>
+<text x="464" y="334" text-anchor="start" class="strong">RV1</text>
+<text x="464" y="349" text-anchor="start" class="sub">14D471K</text>
+<text x="464" y="363" text-anchor="start" class="sub">서지 흡수</text>
+<circle class="dot" cx="530" cy="240" r="3.2"/>
+<line class="w-l" x1="530" y1="240" x2="530" y2="216"/>
+<rect class="fuse" x="523" y="180" width="14" height="36" rx="1"/>
+<line class="w-l thin" x1="530" y1="180" x2="530" y2="216"/>
+<line class="w-l" x1="530" y1="180" x2="530" y2="154"/>
+<text x="517" y="196" text-anchor="end" class="strong">F2</text>
+<text x="517" y="210" text-anchor="end" class="sub">0.5A 지연</text>
+<line class="w-n" x1="590" y1="154" x2="590" y2="440"/>
+<circle class="dot" cx="590" cy="440" r="3.2"/>
+<rect class="box" x="490" y="66" width="140" height="88" rx="4"/>
+<line class="divider" x1="490" y1="110" x2="630" y2="110"/>
+<text x="560" y="100" text-anchor="middle" class="title">HLK-PM01</text>
+<text x="560" y="128" text-anchor="middle" class="sub">220V → 5V</text>
+<text x="530" y="146" text-anchor="middle" class="pin-s">AC/L</text>
+<text x="590" y="146" text-anchor="middle" class="pin-s">AC/N</text>
+<text x="530" y="80" text-anchor="middle" class="pin-s">+Vo</text>
+<text x="590" y="80" text-anchor="middle" class="pin-s">−Vo</text>
+<line class="w" x1="530" y1="66" x2="530" y2="54"/>
+<text x="530" y="48" text-anchor="middle" class="net">5V</text>
+<line class="w" x1="590" y1="66" x2="590" y2="54"/>
+<text x="590" y="48" text-anchor="middle" class="net">GND</text>
+<circle class="term-l" cx="649" cy="240" r="2.6"/>
+<circle class="term-l" cx="689" cy="240" r="2.6"/>
+<line class="w-l" x1="646" y1="245" x2="692" y2="245"/>
+<line class="w" x1="669" y1="245" x2="669" y2="218"/>
+<rect class="heater" x="655" y="208" width="28" height="10" rx="3"/>
+<text x="669" y="176" text-anchor="middle" class="title">SW2</text>
+<text x="669" y="192" text-anchor="middle" class="sub">비상정지</text>
+<text x="669" y="266" text-anchor="middle" class="sub">NC, 잠김형</text>
+<rect class="box" x="740" y="66" width="120" height="198" rx="4"/>
+<line class="divider" x1="740" y1="110" x2="860" y2="110"/>
+<text x="800" y="132" text-anchor="middle" class="title">안전 릴레이 K1</text>
+<text x="800" y="148" text-anchor="middle" class="sub">운전 중에만 붙음</text>
+<line class="w" x1="762" y1="54" x2="762" y2="66"/>
+<text x="762" y="48" text-anchor="middle" class="net">5V</text>
+<text x="762" y="80" text-anchor="middle" class="pin-s">VCC</text>
+<line class="w" x1="800" y1="54" x2="800" y2="66"/>
+<text x="800" y="48" text-anchor="middle" class="net">D5</text>
+<text x="800" y="80" text-anchor="middle" class="pin-s">IN</text>
+<line class="w" x1="838" y1="54" x2="838" y2="66"/>
+<text x="838" y="48" text-anchor="middle" class="net">GND</text>
+<text x="838" y="80" text-anchor="middle" class="pin-s">GND</text>
+<text x="746" y="257" text-anchor="start" class="pin">COM</text>
+<text x="854" y="257" text-anchor="end" class="pin">NO</text>
+<line class="w-l" x1="740" y1="240" x2="776" y2="240"/>
+<circle class="term-l" cx="779" cy="240" r="2.6"/>
+<circle class="term-l" cx="821" cy="240" r="2.6"/>
+<line class="w-l" x1="781" y1="239" x2="818" y2="222"/>
+<line class="w-l" x1="824" y1="240" x2="860" y2="240"/>
+<rect class="box" x="900" y="66" width="120" height="198" rx="4"/>
+<line class="divider" x1="900" y1="110" x2="1020" y2="110"/>
+<text x="960" y="132" text-anchor="middle" class="title">SSR SRH1-1210</text>
+<text x="960" y="148" text-anchor="middle" class="sub">2초 주기로 여닫음</text>
+<line class="w" x1="930" y1="54" x2="930" y2="66"/>
+<text x="930" y="48" text-anchor="middle" class="net">D6</text>
+<text x="930" y="80" text-anchor="middle" class="pin-s">3/A1+</text>
+<line class="w" x1="990" y1="54" x2="990" y2="66"/>
+<text x="990" y="48" text-anchor="middle" class="net">GND</text>
+<text x="990" y="80" text-anchor="middle" class="pin-s">4/A2−</text>
+<text x="906" y="257" text-anchor="start" class="pin">2/L1</text>
+<text x="1014" y="257" text-anchor="end" class="pin">1/T1</text>
+<line class="w-l" x1="900" y1="240" x2="940" y2="240"/>
+<line class="w-l" x1="980" y1="240" x2="1020" y2="240"/>
+<rect class="box" x="940" y="226" width="40" height="28" rx="2"/>
+<line class="w-l thin" x1="948" y1="240" x2="972" y2="240"/>
+<polygon class="led" points="954,232 954,248 966,240"/>
+<line class="w" x1="966" y1="232" x2="966" y2="248"/>
+<rect class="box" x="1056" y="222" width="40" height="36" rx="3"/>
+<text x="1076" y="244" text-anchor="middle" class="strong">t°</text>
+<text x="1076" y="160" text-anchor="middle" class="title">TS1</text>
+<text x="1076" y="176" text-anchor="middle" class="sub">과열 서모스탯</text>
+<text x="1076" y="191" text-anchor="middle" class="sub">KSD301 NC</text>
+<text x="1076" y="206" text-anchor="middle" class="sub">수동복귀</text>
+<rect class="heater" x="1138" y="296" width="94" height="96" rx="10"/>
+<polyline class="el" points="1185,296 1185,304 1173,310 1197,320 1173,330 1197,340 1185,346"/>
+<text x="1185" y="364" text-anchor="middle" class="strong">H1 히터</text>
+<text x="1185" y="379" text-anchor="middle" class="sub">400W · 121Ω</text>
+<line class="el" x1="1185" y1="346" x2="1185" y2="350"/></svg></div>
     <div class="legend" aria-hidden="true">
       <span class="lg-dc"><i></i>5V 신호</span><span class="lg-tc"><i></i>열전대 선</span>
       <span class="lg-l"><i></i>L 활선 (갈색)</span><span class="lg-n"><i></i>N 중성선 (파랑)</span>
       <span class="lg-pe"><i></i>PE 접지 (녹황)</span><span class="lg-heat"><i></i>열 전달 (전선 아님)</span>
     </div>
-    <figcaption>MAX31856 모듈은 SCK(D13), SDI(D4), SDO(D12)를 함께 쓰고, CS만 각자 D10·D9·D8·D7로 따로 갑니다. 그래서 2채널로 시작해도 나중에 모듈만 꽂으면 4채널이 됩니다. 점(●)이 찍힌 곳만 연결이고, 점 없이 교차하는 선은 연결되지 않습니다. “5V” 표시와 접지 기호는 각각 아두이노 5V, GND에 모두 연결합니다.</figcaption>
+    <figcaption><b>220V 쪽.</b> 히터 전류는 CB1, F1, SW1, SW2, K1, SSR, TS1을 차례로 지나고, 이 중 하나만 끊겨도 히터가 꺼집니다. HLK-PM01은 비상정지 앞에서 갈라지므로 비상정지를 눌러도 아두이노와 LCD는 켜져 있습니다. K1과 SSR 위의 D5, D6은 5V 쪽 그림의 같은 핀입니다.</figcaption>
   </figure>
 </section>
 
@@ -518,17 +682,20 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
         <tr><td class="k">D12</td><td>모든 열전대 모듈의 SDO (SO)</td><td><span class="chip c-tc">열전대</span></td><td>모듈 → 아두이노 데이터, 내부 풀업 사용</td></tr>
         <tr><td class="k">D4</td><td>모든 MAX31856의 SDI</td><td><span class="chip c-tc">열전대</span></td><td>아두이노 → 모듈 설정 데이터 (MAX6675는 없음)</td></tr>
         <tr><td class="k">D10 · D9 · D8 · D7</td><td>TC1 · TC2 · TC3 · TC4 의 CS</td><td><span class="chip c-tc">열전대</span></td><td>채널마다 하나씩</td></tr>
-        <tr><td class="k">D6</td><td>SSR 3번(+)</td><td><span class="chip c-ac">히터 출력</span></td><td>D6–GND 사이 10kΩ 풀다운 (리셋 중 히터 OFF 보장)</td></tr>
-        <tr><td class="k">D11</td><td>알람 LED(+220Ω) 또는 소형 부저</td><td><span class="chip c-dc">선택</span></td><td>고장 시 0.5초 간격 점멸. 부저가 20mA 넘으면 트랜지스터 경유</td></tr>
-        <tr><td class="k">A4 · A5</td><td>LCD I2C 백팩 SDA · SCL</td><td><span class="chip c-dc">LCD</span></td><td>Uno R3는 상단 SDA/SCL 핀과 같은 선</td></tr>
-        <tr><td class="k">A0 · A1 · A2 · A3</td><td>SET · UP · DOWN · RUN 버튼</td><td><span class="chip c-dc">버튼</span></td><td>버튼 반대쪽은 GND. 내부 풀업이라 저항 필요 없음</td></tr>
-        <tr><td class="k">5V · GND</td><td>모듈, LCD, SSR(−) 전원</td><td><span class="chip c-dc">전원</span></td><td>전체 소비전류 약 150mA</td></tr>
+        <tr><td class="k">D6</td><td>SSR 3/A1+</td><td><span class="chip c-ac">히터 출력</span></td><td>D6–GND 사이 R1 10kΩ 풀다운 (리셋 중 SSR OFF 보장)</td></tr>
+        <tr><td class="k">D5</td><td>안전 릴레이 K1 모듈의 IN</td><td><span class="chip c-ac">히터 차단</span></td><td>High 트리거. D5–GND 사이 R2 10kΩ 풀다운 (리셋 중 K1 OFF 보장)</td></tr>
+        <tr><td class="k">D11</td><td>알람 LED(+220Ω) 또는 소형 부저</td><td><span class="chip c-dc">선택</span></td><td>고장 시 0.5초 간격 점멸. 회로도에는 LED가 그려져 있음. 부저가 20mA 넘으면 트랜지스터 경유</td></tr>
+        <tr><td class="k">A4 · A5</td><td>LCD 3개의 I2C 백팩 SDA · SCL</td><td><span class="chip c-dc">LCD</span></td><td>Uno R3는 상단 SDA/SCL 핀과 같은 선</td></tr>
+        <tr><td class="k">A0 · A1 · A2 · A3</td><td>SET · UP · DOWN · RUN 버튼</td><td><span class="chip c-dc">버튼</span></td><td>버튼 반대쪽은 GND. 내부 풀업이라 저항 필요 없음. 4핀 택트 스위치는 대각선 다리 2개 사용</td></tr>
+        <tr><td class="k">5V</td><td>HLK-PM01 +Vo, MAX31856 VIN, LCD VCC, K1 VCC</td><td><span class="chip c-dc">전원</span></td><td>5V 소비전류는 아직 재지 않음. HLK-PM01은 600mA까지</td></tr>
+        <tr><td class="k">GND</td><td>HLK-PM01 −Vo, 모듈·LCD·K1 GND, SSR 4/A2−, 버튼, LED, R1, R2</td><td><span class="chip c-dc">전원</span></td><td>220V의 N이나 PE와 잇지 않음</td></tr>
+        <tr><td class="k">비움</td><td>D0, D1, D2, D3, A6, A7, VIN, 3V3, AREF, RST</td><td><span class="chip c-dc">-</span></td><td>D0·D1은 USB 통신이 씀. MAX31856의 3Vo, FLT, DRDY도 연결하지 않음</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="note"><b>LCD 3개(v1.3)</b>: I2C LCD를 3개까지 같은 SDA(A4)·SCL(A5)에 물립니다. 백팩 뒷면 납땜 패드로 주소를 다르게 합니다: LCD 1은 그대로(0x27), LCD 2는 A0 이음(0x26), LCD 3은 A1 이음(0x25). LCD 1은 <code>SP150.0 PV148.7</code> / <code>RUN  OUT 45% TC4</code>, LCD 2는 <code>1:148.7 2:132.1</code> / <code>3:128.4 4&gt;121.5</code>(&gt;가 제어 기준), LCD 3은 <code>R:ON  S:ON   45%</code> / <code>180W  123Wh 01:23</code>을 항상 보여줍니다. 부팅할 때 응답하는 LCD만 쓰므로 LCD 1 하나만 달면 v1.2처럼 DOWN으로 220V 상태 화면을 넘겨 봅니다. 전력과 전력량은 측정값이 아니라 히터 정격(HEATER_W) × 켜진 시간으로 계산한 추정값입니다.</p>
-  <p class="note"><b>안전 릴레이(선택, v1.1)</b>: D5에 High 트리거 5V 릴레이 모듈의 IN을 연결하고(10k 풀다운 권장), 접점(COM–NO)을 히터 선에 SSR과 직렬로 넣습니다. 운전·오토튜닝 중에만 붙고 정지·알람·리셋 중에는 떨어져서, SSR이 붙어 버리는 고장에도 히터가 차단됩니다. 릴레이를 달지 않으면 D5는 비워 두면 됩니다.</p>
-  <p class="note">LCD는 I2C 백팩이 달린 것만 씁니다(D4는 MAX31856, D5는 안전 릴레이가 써서 병렬 LCD는 연결할 수 없습니다).</p>
+  <p class="note"><b>제어 기준 센서</b>: 원본끼리 다릅니다. 펌웨어의 기본값은 TC1이고, 핀맵 PDF에는 TC4로 적혀 있습니다. 보드에 저장된 값이 실제 기준이니, 운전 전에 LCD 1의 둘째 줄 끝(<code>TC1</code>~<code>TC4</code>)이나 시리얼 <code>show</code>의 <code>SRC=</code>로 확인하고 메뉴 Ctrl sensor나 <code>src 4</code> 같은 명령으로 맞춥니다.</p>
+  <p class="note"><b>LCD 주소</b>: LCD 3개를 같은 SDA(A4)·SCL(A5)에 물리고 백팩 뒷면 납땜 패드로 주소를 다르게 합니다. LCD 1은 그대로(0x27), LCD 2는 A0 이음(0x26), LCD 3은 A1 이음(0x25). 부팅할 때 응답하는 LCD만 쓰므로 LCD 1 하나만 달아도 동작합니다. I2C 백팩이 달린 LCD만 쓸 수 있습니다.</p>
+  <p class="note"><b>안전 릴레이 K1</b>: 접점(COM–NO)이 히터 선에 SSR과 직렬로 들어갑니다. 운전·오토튜닝 중에만 붙고 정지·고장·리셋 중에는 떨어져서, SSR이 붙어 버린 고장에도 히터가 끊깁니다. 켤 때는 K1이 붙고 0.2초 이상 지난 뒤 SSR을 켜고, 끌 때는 SSR을 먼저 끕니다.</p>
 </section>
 
 <section id="bom">
@@ -537,42 +704,72 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
     <table>
       <thead><tr><th>부품</th><th>규격 / 추천</th><th>수량</th><th>이유 · 메모</th></tr></thead>
       <tbody>
-        <tr><td>아두이노</td><td>Uno R3 또는 Nano (ATmega328P)</td><td class="n">1</td><td>코드는 둘 다 그대로 동작</td></tr>
-        <tr><td>열전대 앰프</td><td>MAX31856 모듈 (T형 포함 모든 타입, 5V 호환 제품. 예: Adafruit 3263)</td><td class="n">1–4</td><td>3.3V 전용 제품은 레벨 변환이 필요. K형 센서면 MAX6675도 가능</td></tr>
-        <tr><td>T형 열전대</td><td>세화티앤에스 T/C(S)TSH Ø2.3 × 100mm, SUS316, 리드 2m (PTFE)</td><td class="n">1–4</td><td>측정 한계 약 350°C. PTFE 리드선은 약 260°C까지라 히터에서 떨어뜨려 배선</td></tr>
-        <tr class="ac"><td>SSR</td><td>Autonics SRH1-1210 (입력 DC 4–30V 최대 18mA, 출력 AC 24–240V 10A, 제로크로스, 방열판 일체형)</td><td class="n">1</td><td>1.82A 부하라 여유가 큼. 단자: 3/A1+ = D6, 4/A2− = GND, 2/L1 = 전원 쪽, 1/T1 = 히터 쪽</td></tr>
+        <tr><td>아두이노</td><td>Nano (ATmega328P, Old Bootloader)</td><td class="n">1</td><td>Uno R3에서도 코드는 그대로 동작. 배선도와 통은 Nano 기준</td></tr>
+        <tr><td>열전대 앰프</td><td>MAX31856 모듈 (T형 포함 모든 타입, 5V 호환 제품. 예: Adafruit 3263)</td><td class="n">4</td><td>3.3V 전용 제품은 레벨 변환이 필요</td></tr>
+        <tr><td>T형 열전대</td><td>세화티앤에스 T/C(S)TSH Ø2.3 × 100mm, SUS316, 리드 2m (PTFE)</td><td class="n">4</td><td>측정 한계 약 350°C. PTFE 리드선은 약 260°C까지라 히터에서 떨어뜨려 배선</td></tr>
+        <tr class="ac"><td>SSR (U3)</td><td>Autonics SRH1-1210 (입력 DC 4–30V 최대 18mA, 출력 AC 24–240V 10A, 제로크로스, 방열판 일체형)</td><td class="n">1</td><td>1.82A 부하라 여유가 큼. 단자: 3/A1+ = D6, 4/A2− = GND, 2/L1 = 전원 쪽(K1 NO), 1/T1 = 히터 쪽(TS1)</td></tr>
         <tr class="ac"><td>SSR 방열판</td><td>SRH1-1210은 방열판 일체형이라 따로 필요 없음</td><td class="n">0</td><td>세로로(입력 단자가 위) 달고 주위에 통풍 공간을 둠. 눕혀 달면 정격의 50% 이하로 사용</td></tr>
-        <tr><td>LCD</td><td>16×2 HD44780 + I2C 백팩(PCF8574), 주소 0x27 / 0x26 / 0x25</td><td class="n">1~3</td><td>배선 4가닥을 나눠 연결. 주소는 백팩 납땜 패드로 구분</td></tr>
+        <tr><td>LCD</td><td>16×2 HD44780 + I2C 백팩(PCF8574), 주소 0x27 / 0x26 / 0x25</td><td class="n">3</td><td>배선 4가닥을 나눠 연결. 주소는 백팩 납땜 패드로 구분. 하나만 달아도 동작</td></tr>
         <tr><td>버튼</td><td>택트 스위치 12mm</td><td class="n">4</td><td>SET · UP · DOWN · RUN</td></tr>
-        <tr><td>저항</td><td>10kΩ (SSR 풀다운), 220Ω (LED)</td><td class="n">각 1</td><td></td></tr>
+        <tr><td>저항</td><td>10kΩ (R1 SSR, R2 안전 릴레이 풀다운), 220Ω (R3 LED)</td><td class="n">2 · 1</td><td>R1, R2는 리셋 중 SSR과 K1이 꺼져 있게 함</td></tr>
         <tr><td>알람</td><td>LED 또는 액티브 부저 5V (20mA 이하)</td><td class="n">1</td><td>선택</td></tr>
-        <tr class="ac"><td>퓨즈</td><td>250V 3A 슬로우블로 + 홀더</td><td class="n">1</td><td>히터 정격 1.82A의 약 1.6배</td></tr>
-        <tr class="ac"><td>메인 스위치</td><td>250V 10A, 2극 (L·N 동시 차단)</td><td class="n">1</td><td>회로도는 단극으로 단순화해 그림</td></tr>
-        <tr class="ac"><td>과열차단 서모스탯</td><td>NC 바이메탈 (KSD301 계열, 250°C까지) 또는 모세관형 서모스탯 (300°C 이상)</td><td class="n">1</td><td>사용 온도 +30~50°C로 고르고 히터와 직렬로. SSR 단락 고장 대비</td></tr>
-        <tr><td>5V 전원</td><td>USB 어댑터 또는 HLK-PM01 (220VAC→5V 3W)</td><td class="n">1</td><td>함체에 넣으려면 HLK-PM01. 입력에 퓨즈</td></tr>
-        <tr class="ac"><td>전선</td><td>220V: 1.5sq 내열선(실리콘/테프론), 열전대: 연장할 때만 T형 보상도선</td><td class="n">-</td><td>히터 근처는 일반 PVC 선이 녹음</td></tr>
+        <tr class="ac"><td>누전차단기 (CB1)</td><td>2P 30mA</td><td class="n">1</td><td>L·N을 함께 끊음. 정격전류는 회로도에 적혀 있지 않음</td></tr>
+        <tr class="ac"><td>퓨즈 (F1)</td><td>3.15A 속단(F) 250V 세라믹 5×20 + 홀더</td><td class="n">1</td><td>히터 정격 1.82A의 약 1.7배. SSR 설명서가 속단 퓨즈를 요구하므로 지연형(T)으로 바꾸지 않음</td></tr>
+        <tr class="ac"><td>퓨즈 (F2)</td><td>0.5A 지연(T) 250V + 홀더</td><td class="n">1</td><td>HLK-PM01 입력 전용</td></tr>
+        <tr class="ac"><td>메인 스위치 (SW1)</td><td>250V 10A, 2극 (L·N 동시 차단)</td><td class="n">1</td><td>F1 뒤</td></tr>
+        <tr class="ac"><td>서지 흡수기 (RV1)</td><td>MOV 14D471K</td><td class="n">1</td><td>SW1 뒤에서 L과 N 사이</td></tr>
+        <tr class="ac"><td>비상정지 (SW2)</td><td>NC 접점, 누르면 잠기는 버섯형</td><td class="n">1</td><td>접점 정격이 AC 220V, 히터 1.82A를 넘는 제품. 손을 떼면 돌아오는 순간 복귀형은 떼는 즉시 다시 가열되므로 쓰지 않음</td></tr>
+        <tr class="ac"><td>안전 릴레이 (K1)</td><td>5V 릴레이 모듈, High 트리거</td><td class="n">1</td><td>SSR과 직렬. 접점 정격이 AC 220V, 히터 1.82A를 넘는 제품. Low 트리거 모듈은 코드와 풀다운을 바꿔야 함</td></tr>
+        <tr class="ac"><td>과열 서모스탯 (TS1)</td><td>KSD301 NC, 수동복귀</td><td class="n">1</td><td>동작 온도는 사용 온도 +30~50°C로 고르고 히터가 물린 금속에 밀착. 회로도에는 동작 온도 숫자가 없음</td></tr>
+        <tr class="ac"><td>5V 전원 (PS1)</td><td>HLK-PM01 (220VAC→5V 600mA)</td><td class="n">1</td><td>F2를 거쳐 연결. 220V 없이 시험할 때는 USB로 대신함</td></tr>
+        <tr class="ac"><td>전선</td><td>220V: 0.75mm² 이상, 히터 근처는 내열선(실리콘/테프론). 5V 신호: 26AWG. 열전대: 연장할 때만 T형 보상도선</td><td class="n">-</td><td>26AWG를 220V에 쓰지 않음. 히터 근처는 일반 PVC 선이 녹음</td></tr>
         <tr><td>기타</td><td>함체, 단자대, 케이블 글랜드, 접지 단자</td><td class="n">-</td><td></td></tr>
       </tbody>
     </table>
   </div>
+  <div class="warn"><p><b>TS1의 한계</b>: KSD301 계열은 보통 250°C까지입니다. 사용 온도 +30~50°C로 고르면 목표온도 약 200~220°C까지만 맞는 제품이 있습니다. 펌웨어는 300°C까지 설정할 수 있으니, 그 위로 쓰려면 250°C를 넘는 서모스탯(모세관형 등)으로 바꾸고 전선과 열전대 리드의 내열 온도도 확인하세요.</p></div>
 </section>
 
 <section id="mains">
   <div class="sec-head">
     <h2>220V 배선 순서</h2>
-    <p class="muted">L선이 지나가는 순서 그대로입니다. 끊는 장치(퓨즈, 스위치, SSR, 서모스탯)는 모두 L 쪽에 둡니다.</p>
+    <p class="muted">L선이 지나가는 순서 그대로입니다. 누전차단기와 메인 스위치는 2극이라 L과 N을 함께 끊고, 나머지는 모두 L 쪽에 둡니다.</p>
   </div>
   <div class="ac-path" role="list">
-    <span class="n" role="listitem">L (갈색)</span><span class="ar">→</span>
-    <span class="n" role="listitem">F1 퓨즈 3A</span><span class="ar">→</span>
-    <span class="n" role="listitem">S1 메인 스위치</span><span class="ar">→</span>
-    <span class="n" role="listitem">SSR 1번</span><span class="ar">→</span>
-    <span class="n" role="listitem">SSR 2번</span><span class="ar">→</span>
-    <span class="n" role="listitem">TS1 서모스탯 (NC)</span><span class="ar">→</span>
+    <span class="n" role="listitem">플러그 L (갈색)</span><span class="ar">→</span>
+    <span class="n" role="listitem">CB1 누전차단기</span><span class="ar">→</span>
+    <span class="n" role="listitem">F1 3.15A 속단</span><span class="ar">→</span>
+    <span class="n" role="listitem">SW1 메인 스위치</span><span class="ar">→</span>
+    <span class="n br" role="listitem">분기: RV1, F2 → HLK-PM01</span><span class="ar">→</span>
+    <span class="n" role="listitem">SW2 비상정지</span><span class="ar">→</span>
+    <span class="n" role="listitem">K1 COM → NO</span><span class="ar">→</span>
+    <span class="n" role="listitem">SSR 2/L1 → 1/T1</span><span class="ar">→</span>
+    <span class="n" role="listitem">TS1 서모스탯</span><span class="ar">→</span>
     <span class="n ht" role="listitem">밴드히터</span><span class="ar">→</span>
     <span class="n neu" role="listitem">N (파랑)</span>
   </div>
-  <p>PE(녹황)는 히터 외피, 배럴, 금속 함체에 각각 연결합니다. SSR의 3번(+)·4번(−)은 아두이노 쪽 저전압 단자이니 220V 선이 절대 닿지 않게 합니다.</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>순서</th><th>부품</th><th>연결</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr class="ac"><td class="k">1</td><td>CB1 누전차단기 2P 30mA</td><td>플러그 L·N → CB1 → L은 F1, N은 SW1</td><td>전류가 새면 L·N을 함께 끊음</td></tr>
+        <tr class="ac"><td class="k">2</td><td>F1 퓨즈 3.15A 속단 세라믹 5×20</td><td>CB1 L → F1 → SW1 L</td><td>단락과 과전류를 끊음</td></tr>
+        <tr class="ac"><td class="k">3</td><td>SW1 메인 스위치 2P</td><td>F1과 CB1 N → SW1</td><td>전체 전원. L·N을 함께 끊음</td></tr>
+        <tr class="ac"><td class="k">4</td><td>분기: RV1 14D471K, F2 0.5A 지연, HLK-PM01</td><td>SW1 뒤 L–N 사이에 RV1. SW1 뒤 L → F2 → HLK-PM01 AC/L, N → AC/N</td><td>서지 흡수, 아두이노 5V 전원. 비상정지 앞이라 비상정지를 눌러도 켜져 있음</td></tr>
+        <tr class="ac"><td class="k">5</td><td>SW2 비상정지 (NC)</td><td>SW1 L → SW2 → K1 COM</td><td>사람이 눌러 히터를 끊음. 펌웨어와 무관</td></tr>
+        <tr class="ac"><td class="k">6</td><td>K1 안전 릴레이</td><td>COM → NO → SSR 2/L1. NC는 비움</td><td>정지·고장·리셋 때 끊음. SSR이 붙은 고장 대비</td></tr>
+        <tr class="ac"><td class="k">7</td><td>SSR SRH1-1210</td><td>2/L1 → 1/T1 → TS1</td><td>PID 출력만큼 켜고 끔. 보호 장치로 세지 않음</td></tr>
+        <tr class="ac"><td class="k">8</td><td>TS1 과열 서모스탯 (NC, 수동복귀)</td><td>SSR 1/T1 → TS1 → 히터</td><td>펌웨어와 무관하게 온도로 끊음. 식은 뒤 단추를 눌러야 복귀</td></tr>
+        <tr class="ac"><td class="k">9</td><td>밴드히터 220V 400W</td><td>TS1 → 히터 → SW1 N</td><td>약 121Ω, 1.82A</td></tr>
+        <tr class="ac"><td class="k">PE</td><td>접지 (녹황)</td><td>플러그 PE → 히터 금속 몸체, 배럴(노즐), 금속 함체</td><td>스위치나 퓨즈를 거치지 않고 바로 연결. SSR을 단 DIN 레일도 접지</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>220V 부품은 5V 쪽과 다른 함체에 넣습니다. 두 함체 사이를 지나는 선은 5V, GND, D5(K1 IN), D6(SSR 3/A1+) 네 가닥뿐입니다. SSR의 3/A1+·4/A2−와 K1의 VCC·IN·GND는 저전압 단자이니 220V 선이 절대 닿지 않게 합니다.</p>
+  <div class="warn">
+    <p><b>플러그 방향</b>: 한국 콘센트는 플러그를 돌려 꽂을 수 있어 L과 N이 바뀔 수 있습니다. 그러면 F1, SW2, K1, SSR, TS1이 N 쪽에 놓여, 히터가 꺼져 있어도 히터 단자에 220V가 남습니다. 이때 누전차단기가 특히 중요하고, 손대기 전에는 반드시 플러그를 뽑습니다.</p>
+    <p><b>이 안내서의 이전 판을 보고 배선했다면</b> 다시 확인하세요. 이전 판에는 누전차단기, 비상정지, 안전 릴레이가 배선 순서에 없었고, 퓨즈가 3A 지연형으로, SSR 단자가 1번 → 2번 순서로 적혀 있었습니다.</p>
+  </div>
 </section>
 
 <section id="output">
@@ -624,17 +821,20 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
     <p class="muted">전원을 켜면 항상 STOP 상태로 시작합니다. 실수로 가열되지 않도록 시작은 RUN을 1초 길게, 정지는 짧게 누릅니다.</p>
   </div>
   <div class="lcds">
-    <div class="lcd-card"><div class="lcd" aria-label="P198.5*S200  45% / 198&lt;195 203 191"><div class="lcd-row"><span>P</span><span>1</span><span>9</span><span>8</span><span>.</span><span>5</span><span>*</span><span>S</span><span>2</span><span>0</span><span>0</span><span>&nbsp;</span><span>&nbsp;</span><span>4</span><span>5</span><span>%</span></div><div class="lcd-row"><span>1</span><span>9</span><span>8</span><span>&lt;</span><span>1</span><span>9</span><span>5</span><span>&nbsp;</span><span>2</span><span>0</span><span>3</span><span>&nbsp;</span><span>1</span><span>9</span><span>1</span><span>&nbsp;</span></div></div><h3>운전 중</h3><p><b>P</b> 현재온도 · <b>*</b> 지금 SSR ON · <b>S</b> 목표온도 · 끝은 출력%. 2행은 TC1~TC4, <b>&lt;</b>가 제어 기준 센서. 기준이 평균이면 P 대신 A, 최대값이면 M.</p></div>
-    <div class="lcd-card"><div class="lcd" aria-label="Setpoint     1/7 / &gt; 200°C"><div class="lcd-row"><span>S</span><span>e</span><span>t</span><span>p</span><span>o</span><span>i</span><span>n</span><span>t</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span><span>1</span><span>/</span><span>7</span></div><div class="lcd-row"><span>&gt;</span><span>&nbsp;</span><span>2</span><span>0</span><span>0</span><span>°</span><span>C</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span></div></div><h3>메뉴</h3><p>SET으로 항목 이동, UP/DOWN으로 값 변경. 3초 이상 누르고 있으면 10배속. 마지막 항목 다음 SET, 또는 20초 방치하면 EEPROM에 저장 후 나갑니다.</p></div>
-    <div class="lcd-card"><div class="lcd" aria-label="P197.2*S200 AT1 / 197&lt;192 201 188"><div class="lcd-row"><span>P</span><span>1</span><span>9</span><span>7</span><span>.</span><span>2</span><span>*</span><span>S</span><span>2</span><span>0</span><span>0</span><span>&nbsp;</span><span>A</span><span>T</span><span>1</span><span>&nbsp;</span></div><div class="lcd-row"><span>1</span><span>9</span><span>7</span><span>&lt;</span><span>1</span><span>9</span><span>2</span><span>&nbsp;</span><span>2</span><span>0</span><span>1</span><span>&nbsp;</span><span>1</span><span>8</span><span>8</span><span>&nbsp;</span></div></div><h3>오토튜닝</h3><p>AT 뒤 숫자는 측정한 진동 사이클 수. 4사이클이 끝나면 게인을 저장하고 바로 운전으로 넘어갑니다.</p></div>
-    <div class="lcd-card"><div class="lcd" aria-label="P --.- S200 ERR! / SENSOR FAULT"><div class="lcd-row"><span>P</span><span>&nbsp;</span><span>-</span><span>-</span><span>.</span><span>-</span><span>&nbsp;</span><span>S</span><span>2</span><span>0</span><span>0</span><span>&nbsp;</span><span>E</span><span>R</span><span>R</span><span>!</span></div><div class="lcd-row"><span>S</span><span>E</span><span>N</span><span>S</span><span>O</span><span>R</span><span>&nbsp;</span><span>F</span><span>A</span><span>U</span><span>L</span><span>T</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span></div></div><h3>고장</h3><p>히터를 즉시 끄고 알람 LED가 점멸합니다. 2행은 온도와 고장 내용(SENSOR FAULT, OVER TEMP!, NO TEMP RISE, TUNE TIMEOUT)을 번갈아 보여줍니다.</p></div>
+    <div class="lcd-card"><div class="lcd" role="img" aria-label="SP150.0 PV148.7 / RUN  OUT 45% TC4"><div class="lcd-row"><span>S</span><span>P</span><span>1</span><span>5</span><span>0</span><span>.</span><span>0</span><span>&nbsp;</span><span>P</span><span>V</span><span>1</span><span>4</span><span>8</span><span>.</span><span>7</span><span>&nbsp;</span></div><div class="lcd-row"><span>R</span><span>U</span><span>N</span><span>&nbsp;</span><span>&nbsp;</span><span>O</span><span>U</span><span>T</span><span>&nbsp;</span><span>4</span><span>5</span><span>%</span><span>&nbsp;</span><span>T</span><span>C</span><span>4</span></div></div><h3>LCD 1 · 제어</h3><p><b>SP</b> 목표온도 · <b>PV</b> 현재온도. 둘째 줄은 상태(STOP, RUN, AT, ERR!), 출력%, 제어 기준(TC1~TC4, AVG, MAX). 메뉴와 안내 문구도 여기에 나옵니다.</p></div>
+    <div class="lcd-card"><div class="lcd" role="img" aria-label="1:132.1 2:128.4 / 3:121.5 4&gt;148.7"><div class="lcd-row"><span>1</span><span>:</span><span>1</span><span>3</span><span>2</span><span>.</span><span>1</span><span>&nbsp;</span><span>2</span><span>:</span><span>1</span><span>2</span><span>8</span><span>.</span><span>4</span><span>&nbsp;</span></div><div class="lcd-row"><span>3</span><span>:</span><span>1</span><span>2</span><span>1</span><span>.</span><span>5</span><span>&nbsp;</span><span>4</span><span>&gt;</span><span>1</span><span>4</span><span>8</span><span>.</span><span>7</span><span>&nbsp;</span></div></div><h3>LCD 2 · 열전대 4개</h3><p>제어 기준 센서는 <b>:</b> 대신 <b>&gt;</b>로 표시합니다. 읽지 못하는 채널은 <code>--.-</code>. 기준이 AVG나 MAX면 &gt;가 없습니다.</p></div>
+    <div class="lcd-card"><div class="lcd" role="img" aria-label="R:ON  S:ON   45% / 180W 123Wh 01:23"><div class="lcd-row"><span>R</span><span>:</span><span>O</span><span>N</span><span>&nbsp;</span><span>&nbsp;</span><span>S</span><span>:</span><span>O</span><span>N</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span><span>4</span><span>5</span><span>%</span></div><div class="lcd-row"><span>1</span><span>8</span><span>0</span><span>W</span><span>&nbsp;</span><span>1</span><span>2</span><span>3</span><span>W</span><span>h</span><span>&nbsp;</span><span>0</span><span>1</span><span>:</span><span>2</span><span>3</span></div></div><h3>LCD 3 · 220V 상태</h3><p><b>R</b> 안전 릴레이 · <b>S</b> 지금 SSR ON · 출력%. 둘째 줄은 전력, 전력량, 운전시간(시:분). 전력은 측정값이 아니라 히터 정격 × 켜진 시간으로 계산한 추정값이고, 전원을 끄면 0부터 다시 셉니다.</p></div>
+    <div class="lcd-card"><div class="lcd" role="img" aria-label="Setpoint     1/7 / &gt; 150°C"><div class="lcd-row"><span>S</span><span>e</span><span>t</span><span>p</span><span>o</span><span>i</span><span>n</span><span>t</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span><span>1</span><span>/</span><span>7</span></div><div class="lcd-row"><span>&gt;</span><span>&nbsp;</span><span>1</span><span>5</span><span>0</span><span>°</span><span>C</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span></div></div><h3>메뉴 (LCD 1)</h3><p>SET으로 항목 이동, UP/DOWN으로 값 변경. 3초 이상 누르고 있으면 10배속. 마지막 항목 다음 SET, 또는 20초 방치하면 EEPROM에 저장 후 나갑니다.</p></div>
+    <div class="lcd-card"><div class="lcd" role="img" aria-label="SP200.0 PV198.9 / AT1  OUT100% TC1"><div class="lcd-row"><span>S</span><span>P</span><span>2</span><span>0</span><span>0</span><span>.</span><span>0</span><span>&nbsp;</span><span>P</span><span>V</span><span>1</span><span>9</span><span>8</span><span>.</span><span>9</span><span>&nbsp;</span></div><div class="lcd-row"><span>A</span><span>T</span><span>1</span><span>&nbsp;</span><span>&nbsp;</span><span>O</span><span>U</span><span>T</span><span>1</span><span>0</span><span>0</span><span>%</span><span>&nbsp;</span><span>T</span><span>C</span><span>1</span></div></div><h3>오토튜닝 (LCD 1)</h3><p>AT 뒤 숫자는 측정한 진동 사이클 수. 4사이클이 끝나면 게인을 저장하고 바로 운전으로 넘어갑니다.</p></div>
+    <div class="lcd-card"><div class="lcd" role="img" aria-label="SP150.0 PV --.- / SENSOR FAULT"><div class="lcd-row"><span>S</span><span>P</span><span>1</span><span>5</span><span>0</span><span>.</span><span>0</span><span>&nbsp;</span><span>P</span><span>V</span><span>&nbsp;</span><span>-</span><span>-</span><span>.</span><span>-</span><span>&nbsp;</span></div><div class="lcd-row"><span>S</span><span>E</span><span>N</span><span>S</span><span>O</span><span>R</span><span>&nbsp;</span><span>F</span><span>A</span><span>U</span><span>L</span><span>T</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span></div></div><h3>고장 (LCD 1)</h3><p>SSR과 안전 릴레이를 끄고 알람 LED가 점멸합니다. 둘째 줄은 ERR!와 고장 내용(SENSOR FAULT, OVER TEMP!, NO TEMP RISE, TUNE TIMEOUT)을 번갈아 보여줍니다.</p></div>
+    <div class="lcd-card"><div class="lcd" role="img" aria-label="P198.5*S200  45% / 198&lt;195 203 191"><div class="lcd-row"><span>P</span><span>1</span><span>9</span><span>8</span><span>.</span><span>5</span><span>*</span><span>S</span><span>2</span><span>0</span><span>0</span><span>&nbsp;</span><span>&nbsp;</span><span>4</span><span>5</span><span>%</span></div><div class="lcd-row"><span>1</span><span>9</span><span>8</span><span>&lt;</span><span>1</span><span>9</span><span>5</span><span>&nbsp;</span><span>2</span><span>0</span><span>3</span><span>&nbsp;</span><span>1</span><span>9</span><span>1</span><span>&nbsp;</span></div></div><h3>LCD 1 하나만 달았을 때</h3><p><b>P</b> 현재온도(기준이 평균이면 A, 최대값이면 M) · <b>*</b> 지금 SSR ON · <b>S</b> 목표온도. 둘째 줄은 TC1~TC4, <b>&lt;</b>가 제어 기준. DOWN을 누르면 220V 상태 화면으로 바뀝니다.</p></div>
   </div>
   <div class="tbl-wrap">
     <table>
       <thead><tr><th>메뉴 항목</th><th>단계</th><th>내용</th></tr></thead>
       <tbody>
-        <tr><td class="k">Setpoint</td><td class="n">1°C</td><td>목표온도 (0–400°C). 메인화면에서 UP/DOWN을 누르면 바로 여기로 옵니다.</td></tr>
-        <tr><td class="k">Ctrl sensor</td><td class="n">-</td><td>제어 기준: TC1~TC4 중 하나, 전체 평균(AVG), 최고값(MAX). AVG/MAX는 센서 하나만 끊겨도 정지합니다.</td></tr>
+        <tr><td class="k">Setpoint</td><td class="n">1°C</td><td>목표온도 (0–300°C). 메인화면에서 UP을 누르면 바로 여기로 옵니다.</td></tr>
+        <tr><td class="k">Ctrl sensor</td><td class="n">-</td><td>제어 기준: TC1~TC4 중 하나, 전체 평균(AVG), 최고값(MAX). AVG/MAX는 센서 하나만 끊겨도 정지합니다. TC 하나를 고르면 그 센서가 끊겼을 때만 정지하고, 끊긴 다른 채널은 과열 감시에서도 빠집니다.</td></tr>
         <tr><td class="k">Kp · Ki · Kd</td><td class="n">0.1 · 0.001 · 1</td><td>PID 게인. 단위는 %/°C, %/(°C·s), %·s/°C</td></tr>
         <tr><td class="k">Output limit</td><td class="n">5%</td><td>최대 출력 제한 (10–100%). 히터가 과하게 셀 때 사용</td></tr>
         <tr><td class="k">Auto-tune</td><td class="n">-</td><td>UP을 누르면 현재 목표온도에서 오토튜닝 시작</td></tr>
@@ -644,10 +844,10 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
   <figure>
     <div class="scroll"><svg class="fig-svg" viewBox="0 0 760 232" role="img" aria-label="운전 상태: STOP에서 RUN을 1초 길게 누르면 RUN, 짧게 누르면 STOP. 고장이 나면 FAULT로 가서 히터를 끄고, 원인이 해소된 뒤 RUN이나 clear로 STOP으로 돌아온다. 메뉴의 Auto-tune에서 UP을 누르면 TUNE, 끝나면 RUN."><defs><marker id="st-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker><marker id="st-ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah-heat" d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="state" x="40" y="100" width="120" height="44" rx="6"/>
 <text x="100.0" y="121.0" text-anchor="middle" class="title">STOP</text>
-<text x="100.0" y="136.0" text-anchor="middle" class="sub">히터 OFF</text>
+<text x="100.0" y="136.0" text-anchor="middle" class="sub">K1 · SSR OFF</text>
 <rect class="state" x="320" y="100" width="120" height="44" rx="6"/>
 <text x="380.0" y="121.0" text-anchor="middle" class="title">RUN</text>
-<text x="380.0" y="136.0" text-anchor="middle" class="sub">PID 운전</text>
+<text x="380.0" y="136.0" text-anchor="middle" class="sub">K1 ON · PID 운전</text>
 <rect class="state" x="320" y="14" width="120" height="42" rx="6"/>
 <text x="380.0" y="34.0" text-anchor="middle" class="title">TUNE</text>
 <text x="380.0" y="49.0" text-anchor="middle" class="sub">오토튜닝</text>
@@ -671,7 +871,7 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
 <text x="406" y="84" text-anchor="start" class="sub">완료 · 게인 저장</text>
 <polyline class="w-fault" points="440,35 660,35 660,96" marker-end="url(#st-ah2)"/>
 <text x="550" y="27" text-anchor="middle" class="t-ac">타임아웃 · 고장</text></svg></div>
-    <figcaption>TUNE 중에 RUN을 짧게 누르면 STOP으로 돌아갑니다. 정지 상태에서도 어느 채널이든 450°C를 넘으면 FAULT로 바뀌어 알람이 울립니다(SSR이 붙어버린 고장을 알리기 위함).</figcaption>
+    <figcaption>TUNE 중에 RUN을 짧게 누르면 STOP으로 돌아갑니다. 정지 상태에서도 어느 채널이든 350°C 이상이 되면 FAULT로 바뀌고 알람 LED가 점멸합니다. 정지 중에 온도가 계속 오르면 SSR과 안전 릴레이가 둘 다 붙은 고장일 수 있으니 메인 스위치를 끄고 플러그를 뽑으세요.</figcaption>
   </figure>
 </section>
 
@@ -679,10 +879,12 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
   <div class="sec-head"><h2>조립과 첫 시운전</h2></div>
   <ol class="steps">
     <li><div><b>라이브러리 설치</b><span class="muted">Arduino IDE → 라이브러리 매니저에서 “LiquidCrystal I2C” (Frank de Brabander) 설치. EEPROM, Wire는 기본 내장입니다.</span></div></li>
-    <li><div><b>5V 쪽만 먼저 조립</b><span class="muted">220V는 연결하지 말고 USB만 꽂습니다. 코드의 <code>NUM_TC</code>가 실제 열전대 개수와 맞는지 확인하고 업로드합니다. 기본값은 1개. 나노 업로드가 안 되면 IDE에서 프로세서를 “ATmega328P (Old Bootloader)”로 바꾸고, 열려 있는 시리얼 모니터를 닫습니다.</span></div></li>
-    <li><div><b>센서 확인</b><span class="muted">LCD에 실온이 나오는지, 열전대 끝을 손으로 쥐면 해당 채널만 오르는지 봅니다. 온도가 내려가면 +/− 극성이 반대입니다.</span></div></li>
-    <li><div><b>출력 확인</b><span class="muted">목표온도를 실온보다 높게 두고 RUN을 1초 길게 누릅니다. SSR 입력 LED가 켜지고 LCD에 <b>*</b>가 깜빡이면 정상입니다.</span></div></li>
-    <li><div><b>220V 배선</b><span class="muted">플러그를 뽑은 상태로 위의 순서대로 배선하고, 퓨즈와 PE 접지를 다시 확인합니다.</span></div></li>
+    <li><div><b>5V 쪽만 먼저 조립</b><span class="muted">220V는 연결하지 말고 USB만 꽂습니다. 코드의 <code>NUM_TC</code> 기본값은 4입니다. 업로드가 안 되면 IDE에서 프로세서를 “ATmega328P (Old Bootloader)”로 바꾸고, 열려 있는 시리얼 모니터를 닫습니다.</span></div></li>
+    <li><div><b>센서 확인</b><span class="muted">LCD 2에 네 채널의 실온이 나오는지, 열전대 끝을 손으로 쥐면 해당 채널만 오르는지 봅니다. 온도가 내려가면 +/− 극성이 반대입니다. LCD 1 둘째 줄 끝에서 제어 기준이 히터를 대표하는 센서인지 확인합니다.</span></div></li>
+    <li><div><b>출력 확인 (220V 없이)</b><span class="muted">목표온도를 실온보다 높게 두고 RUN을 1초 길게 누릅니다. 안전 릴레이가 딸깍 붙고 이어서 SSR 입력 LED가 켜지며, LCD 3에 <b>R:ON S:ON</b>이 나오면 정상입니다. RUN을 짧게 누르면 둘 다 꺼져야 합니다. 다시 운전하고 제어 기준 열전대를 뽑으면 1초쯤 뒤 SENSOR FAULT가 뜨고 릴레이가 떨어져야 합니다.</span></div></li>
+    <li><div><b>220V 배선</b><span class="muted">플러그를 뽑은 상태로 <a href="#mains">위의 순서</a>대로 배선합니다.</span></div></li>
+    <li><div><b>도통 점검 (플러그를 뽑은 채)</b><span class="muted">CB1과 SW1을 켜고 비상정지를 푼 상태에서 저항계로 잽니다. 플러그 L핀–K1 COM은 0Ω 근처이고 비상정지를 누르면 끊겨야 합니다. K1 COM–NO는 끊겨 있어야 합니다. SSR 1/T1–플러그 N핀은 히터 저항인 약 121Ω이어야 합니다. 플러그 PE핀–히터 몸체·배럴·금속 함체는 0Ω 근처, PE핀–L핀·N핀은 끊겨 있어야 합니다.</span></div></li>
+    <li><div><b>보호 장치 확인</b><span class="muted">전원을 넣고 운전하기 전에 누전차단기의 시험 단추를 눌러 떨어지는지 봅니다. 목표 50°C 정도로 운전하다 비상정지를 눌러 가열이 멈추는지 봅니다. LCD는 켜져 있는 것이 정상입니다. RUN을 짧게 눌러 STOP으로 만든 뒤 비상정지를 풉니다.</span></div></li>
     <li><div><b>낮은 온도로 시운전</b><span class="muted">목표 80°C 정도에서 정상적으로 올라가고 멈추는지 지켜봅니다.</span></div></li>
     <li><div><b>오토튜닝</b><span class="muted">실제로 쓸 목표온도로 바꾸고 메뉴 Auto-tune에서 UP. 배럴 크기에 따라 20~60분 걸리고, 끝나면 게인이 저장됩니다.</span></div></li>
   </ol>
@@ -690,7 +892,7 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
 
 <section id="code">
   <div class="codebar">
-    <div class="sec-head" style="border:0;padding:0"><h2>전체 코드</h2><p class="muted mono">band_heater_pid/band_heater_pid.ino · 890줄</p></div>
+    <div class="sec-head" style="border:0;padding:0"><h2>전체 코드</h2><p class="muted mono">band_heater_pid/band_heater_pid.ino · v1.4 · 1024줄</p></div>
     <button type="button" id="copy-code">코드 복사</button>
   </div>
   <pre class="code"><code id="src" class="language-cpp">/*
@@ -1723,22 +1925,22 @@ void loop() {
 <section id="serial">
   <div class="sec-head">
     <h2>시리얼 명령</h2>
-    <p class="muted">115200bps. 시리얼 모니터에서 명령을 입력하면 바로 적용되고 저장됩니다. 1초마다 나오는 로그는 시리얼 플로터로 그래프를 볼 수 있습니다.</p>
+    <p class="muted">115200bps. 시리얼 모니터에서 명령을 입력하면 바로 적용되고, 설정값은 보드에 저장됩니다(<code>spt</code>만 저장하지 않음). 1초마다 나오는 로그는 시리얼 플로터로 그래프를 볼 수 있습니다.</p>
   </div>
   <div class="two">
     <div class="tbl-wrap">
       <table>
         <thead><tr><th>명령</th><th>동작</th></tr></thead>
         <tbody>
-          <tr><td class="k">sp 200</td><td>목표온도</td></tr>
+          <tr><td class="k">sp 200</td><td>목표온도 (0–300°C)</td></tr>
           <tr><td class="k">spt 200</td><td>목표온도, 보드에 저장하지 않음 (v1.4, PC 프로그램 운전용)</td></tr>
           <tr><td class="k">kp 3 · ki 0.01 · kd 30</td><td>PID 게인</td></tr>
           <tr><td class="k">out 80</td><td>최대 출력 %</td></tr>
-          <tr><td class="k">src 1 · src avg · src max</td><td>제어 기준 센서</td></tr>
+          <tr><td class="k">src 1~4 · src avg · src max</td><td>제어 기준 센서</td></tr>
           <tr><td class="k">run · stop</td><td>운전 시작 / 정지</td></tr>
           <tr><td class="k">tune</td><td>오토튜닝 시작</td></tr>
           <tr><td class="k">clear</td><td>알람 해제 (원인 해소 후)</td></tr>
-          <tr><td class="k">show · log 0 · help</td><td>설정 보기 / 로그 끄기 / 도움말</td></tr>
+          <tr><td class="k">show · log 0/1 · help</td><td>설정과 릴레이·SSR 상태 보기 / 로그 끄기·켜기 / 도움말</td></tr>
         </tbody>
       </table>
     </div>
@@ -1746,6 +1948,7 @@ void loop() {
       <h3>로그 예시</h3>
       <pre class="code" style="max-height:none">PV:199.80,SP:200.0,OUT:58.6,T1:199.80,T2:194.91,T3:203.70,T4:191.34
 # SP=200.0 Kp=4.718 Ki=0.01843 Kd=87.12 OUTMAX=100 SRC=TC1 MODE=RUN
+# AC: RELAY=ON SSR=OFF E=306.5Wh RUNTIME=245min (estimated)
 !! FAULT: SENSOR FAULT</pre>
     </div>
   </div>
@@ -1760,14 +1963,17 @@ void loop() {
     <table>
       <thead><tr><th>이름</th><th>기본값</th><th>언제 바꾸나</th></tr></thead>
       <tbody>
-        <tr><td class="k">NUM_TC</td><td class="n">1</td><td>연결한 열전대 개수 (1–4). 늘릴 때는 모듈 CS를 D9 → D8 → D7 순서로 꽂고 이 값을 바꿈</td></tr>
-        <tr><td class="k">TC_CHIP</td><td class="n">31856</td><td>모듈 칩에 맞게: 31856 / 6675 / 31855</td></tr>
+        <tr><td class="k">NUM_TC</td><td class="n">4</td><td>연결한 열전대 개수 (1–4). 줄이면 TC1부터 차례로 씀 (CS는 D10, D9, D8, D7 순서)</td></tr>
+        <tr><td class="k">TC_CHIP</td><td class="n">31856</td><td>모듈 칩에 맞게: 31856 / 6675 / 31855. 회로도는 31856 기준</td></tr>
         <tr><td class="k">TC_TYPE</td><td class="n">7 (T형)</td><td>MAX31856일 때 열전대 타입. K=3, J=2</td></tr>
         <tr><td class="k">LCD_I2C_ADDR · LCD2_I2C_ADDR · LCD3_I2C_ADDR</td><td class="n">0x27 · 0x26 · 0x25</td><td>PCF8574A 백팩이면 0x3F · 0x3E · 0x3D</td></tr>
-        <tr><td class="k">TC_OFFSET[ ]</td><td class="n">0</td><td>기준 온도계와 비교한 채널별 보정값 (MAX6675 오차 ±2~3°C)</td></tr>
+        <tr><td class="k">TC_OFFSET[ ]</td><td class="n">0</td><td>기준 온도계와 비교한 채널별 보정값</td></tr>
+        <tr><td class="k">RELAY_ON</td><td class="n">HIGH</td><td>안전 릴레이 모듈의 트리거. Low 트리거 모듈이면 LOW로 바꾸고, R2를 풀다운 대신 5V 풀업으로 연결</td></tr>
+        <tr><td class="k">RELAY_SETTLE_MS</td><td class="n">200 ms</td><td>안전 릴레이가 붙은 뒤 SSR을 켜기까지 기다리는 시간. 줄이지 않음</td></tr>
+        <tr><td class="k">HEATER_W</td><td class="n">400</td><td>히터 정격(W). LCD 3의 전력·전력량 추정에만 씀</td></tr>
         <tr><td class="k">WINDOW_MS · MIN_PULSE_MS</td><td class="n">2000 · 0</td><td>기계식 릴레이면 10000 이상 · 500</td></tr>
         <tr><td class="k">SP_MAX</td><td class="n">300°C</td><td>설정 가능한 최대 목표온도 (T형 기준)</td></tr>
-        <tr><td class="k">TEMP_LIMIT</td><td class="n">350°C</td><td>어느 채널이든 넘으면 즉시 차단. T형 측정 한계와 히터 허용온도 아래로</td></tr>
+        <tr><td class="k">TEMP_LIMIT</td><td class="n">350°C</td><td>어느 채널이든 이 온도 이상이면 즉시 차단. T형 측정 한계와 히터 허용온도 아래로. 식어서 340°C보다 낮아져야 해제됨</td></tr>
         <tr><td class="k">RUNAWAY_MS · RUNAWAY_RISE</td><td class="n">240 s · 2°C</td><td>풀파워인데 4분간 2°C도 안 오르면 고장. 배럴이 아주 무거우면 늘리기</td></tr>
       </tbody>
     </table>
@@ -1777,42 +1983,42 @@ void loop() {
 <section id="verify">
   <div class="sec-head">
     <h2>검증 결과 (시뮬레이션)</h2>
-    <p class="muted">이 코드를 PC에서 그대로 컴파일하고, MAX6675 신호와 열 모델(400W 히터 + 약 1.3kg 강철 배럴, 열시정수 약 9분, 지연 약 20초)을 붙여 돌린 결과입니다. 실제 장비의 숫자는 다르므로 오토튜닝을 권장합니다.</p>
+    <p class="muted">펌웨어 v1.4를 PC에서 그대로 컴파일하고, 가상 MAX31856 4개와 400W 히터 열 모델에 붙여 2026-12-22에 돌린 결과입니다. 열 모델의 값은 임의로 정한 것이라 도달 시간과 게인은 실제 장비와 다릅니다. 실물에서는 오토튜닝을 하세요.</p>
   </div>
   <div class="tbl-wrap">
     <table>
       <thead><tr><th>시험</th><th>결과</th></tr></thead>
       <tbody>
-        <tr><td>기본 게인 (Kp 3, Ki 0.01, Kd 30), 25→200°C</td><td>오버슈트 0.5°C, ±2°C 안에 들어오기까지 약 16분</td></tr>
-        <tr><td>오토튜닝 @200°C</td><td>약 17분 소요, Kp 4.72 · Ki 0.0184 · Kd 87.1 산출</td></tr>
-        <tr><td>튜닝 게인, 25→200°C</td><td>오버슈트 0.8°C, 약 13분</td></tr>
-        <tr><td>튜닝 게인, 200→250°C</td><td>오버슈트 1.0°C, 약 6분</td></tr>
-        <tr><td>운전 중 TC1 단선</td><td>1초 안에 SENSOR FAULT, 히터 OFF. 고친 뒤 재시작 정상</td></tr>
-        <tr><td>운전 중 히터 단선</td><td>약 5분 뒤 NO TEMP RISE</td></tr>
-        <tr><td>가열 중 열전대가 빠짐 (실온 고정)</td><td>4분 뒤 NO TEMP RISE</td></tr>
-        <tr><td>제어 안 하는 TC3가 455°C</td><td>OVER TEMP! 차단, 식기 전 해제 거부</td></tr>
-        <tr><td>TC4 모듈 없음</td><td>TC1 기준이면 계속 운전 (“---” 표시), AVG 기준이면 정지</td></tr>
-        <tr><td>MAX31855 모드</td><td>위 시험 모두 같은 결과</td></tr>
-        <tr><td>MAX31856 (T형) 모드</td><td>위 시험 같은 결과. 모듈 설정이 날아가도 다음 읽기에서 자동 재설정, 350°C에서 OVER TEMP 차단</td></tr>
+        <tr><td>저장소 모의 시험 (<code>tools/sim</code>)</td><td>LCD 1개 35/35, LCD 3개 18/18 통과</td></tr>
+        <tr><td>안전 릴레이와 SSR 순서</td><td>K1이 붙고 200ms 이상 지나 SSR ON. 끌 때는 항상 SSR이 먼저 OFF. K1이 꺼진 채 SSR이 켜진 적 없음</td></tr>
+        <tr><td>운전 중 제어 기준(TC1) 단선</td><td>1초 안에 SENSOR FAULT, K1·SSR OFF. 고친 뒤 해제됨</td></tr>
+        <tr><td>운전 중 표시용 열전대 단선이나 모듈 없음</td><td>제어 기준이 TC 하나면 계속 운전 (<code>--.-</code> 표시), AVG 기준이면 운전 거부</td></tr>
+        <tr><td>제어 안 하는 채널이 350°C 이상</td><td>정지 중에도 OVER TEMP! 차단, 식기 전 해제 거부</td></tr>
+        <tr><td>가열하는데 온도가 실온에 고정 (열전대 빠짐)</td><td>4분 뒤 NO TEMP RISE</td></tr>
+        <tr><td>가열 중 히터 단선</td><td>약 5분 뒤 NO TEMP RISE</td></tr>
+        <tr><td>모듈이 리셋돼 설정이 날아감</td><td>다음 읽기에서 자동으로 다시 설정</td></tr>
+        <tr><td>기본 게인 (Kp 3, Ki 0.01, Kd 30), 25→200°C</td><td>오버슈트 0.1°C 미만, 끝까지 고장 없이 유지</td></tr>
+        <tr><td>오토튜닝 @200°C</td><td>Kp 7.19 · Ki 0.068 · Kd 54.8 산출. 이 게인으로 25→200°C 오버슈트 0.4°C, 200→250°C 1.2°C</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="note">오토튜닝 공식은 Tyreus–Luyben 규칙입니다. 같은 모델에서 흔한 Ziegler–Nichols 계열 규칙은 오버슈트가 9°C 넘게 나와서 바꿨습니다. 실제 아두이노 나노(구형 부트로더)에 업로드해 부팅과 시리얼 출력까지 확인했습니다(MAX6675 버전). MAX31856 버전은 나노용 컴파일까지 확인했고 플래시 77%, RAM 74%를 씁니다. 온도 제어는 아직 실물로 시험하지 않았습니다.</p>
+  <p class="note">표의 첫 줄은 저장소의 시험이고, 단선·과열·게인 시험 일부는 같은 가상 보드로 따로 돌렸습니다. 오토튜닝 공식은 Tyreus–Luyben 규칙입니다. 나노용 컴파일은 플래시 77%, RAM 74%를 씁니다. 비상정지, 누전차단기, 퓨즈, 서모스탯은 모의 시험에 들어 있지 않고, 실물 히터로는 아직 시험하지 않았습니다.</p>
 </section>
 
 <section id="trouble">
   <div class="sec-head"><h2>문제 해결</h2></div>
   <dl class="trouble">
-    <div><dt>LCD에 아무것도 안 나오거나 네모만 보임</dt><dd>시리얼 모니터에 “LCD not found”가 뜨면 SDA→A4, SCL→A5, 5V, GND 배선과 주소를 확인합니다. 메시지가 없는데 화면이 비면 백팩 뒤 파란 가변저항으로 명암을 돌리고, 그래도 안 되면 <code>LCD_I2C_ADDR</code>를 0x3F로 바꿉니다. LCD가 빠져도 제어는 계속 돌아갑니다.</dd></div>
-    <div><dt>온도가 “---”로 나옴</dt><dd>열전대 단선이나 모듈 배선 문제입니다. 그 채널의 CS 핀, 공통 SCK/SO, 모듈 5V/GND를 확인하세요.</dd></div>
+    <div><dt>LCD에 아무것도 안 나오거나 네모만 보임</dt><dd>시리얼 모니터에 “LCD1 not found”처럼 뜨면 그 LCD의 SDA→A4, SCL→A5, 5V, GND 배선과 주소 패드(LCD 2는 A0, LCD 3은 A1)를 확인합니다. LCD는 부팅할 때만 찾으므로 고친 뒤 리셋합니다. 메시지가 없는데 화면이 비면 백팩 뒤 파란 가변저항으로 명암을 돌리고, PCF8574A 백팩이면 주소를 0x3F·0x3E·0x3D로 바꿉니다. LCD가 빠져도 제어는 계속 돌아갑니다.</dd></div>
+    <div><dt>온도가 “--.-”나 “---”로 나옴</dt><dd>열전대 단선이나 모듈 배선 문제입니다. 그 채널의 CS 핀, 공통 SCK·SDO·SDI, 모듈 5V/GND를 확인하세요.</dd></div>
     <div><dt>가열하는데 온도가 내려감</dt><dd>열전대 +/− 반대입니다. T형은 + 선 속심이 구리색입니다. 그대로 두면 4분 뒤 NO TEMP RISE로 멈춥니다.</dd></div>
     <div><dt>온도 값이 튐</dt><dd>열전대 선을 220V 선과 떨어뜨리고 두 가닥을 꼬아서 배선합니다. 모듈 T+와 T− 사이에 10nF 커패시터를 달아도 좋습니다. 배럴에 직접 닿는 접지형 열전대면 비접지형으로 바꿔보세요.</dd></div>
-    <div><dt>LCD에 *는 뜨는데 히터가 안 뜨거워짐</dt><dd>SSR 입력 LED가 켜지는지, SSR 1·2번 배선과 퓨즈, 서모스탯(TS1)이 끊기지 않았는지 확인합니다.</dd></div>
+    <div><dt>LCD 3에 R:ON S:ON인데 히터가 안 뜨거워짐</dt><dd>먼저 비상정지가 눌려 있는지, 서모스탯(TS1)이 동작했는지 봅니다. TS1은 원인을 찾고 식힌 뒤 단추를 눌러야 복귀합니다. 그다음 플러그를 뽑고 K1 접점, SSR 2/L1·1/T1 배선을 확인합니다. LCD가 켜져 있으면 F1까지는 살아 있는 것입니다. 단, USB로 켜져 있을 때는 F1도 확인합니다.</dd></div>
+    <div><dt>누전차단기가 떨어짐</dt><dd>다시 올리기 전에 플러그를 뽑고 히터 단자와 PE 사이 절연을 확인합니다. 누전차단기를 빼거나 우회하지 마세요.</dd></div>
     <div><dt>목표온도를 계속 넘어감</dt><dd>오토튜닝을 다시 하거나, Kp를 줄이고 Kd를 늘려봅니다. 히터가 너무 세면 Output limit을 낮춥니다.</dd></div>
   </dl>
 </section>
 
-<footer>밴드히터 PID 컨트롤러 v1.4 · Arduino Uno/Nano · MAX6675/MAX31855 · SSR · LiquidCrystal I2C</footer>
+<footer>밴드히터 PID 컨트롤러 · 펌웨어 v1.4 · 회로도 rev 1.2 · Arduino Nano · MAX31856 · SRH1-1210 · 안내서 2026-12-22</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
