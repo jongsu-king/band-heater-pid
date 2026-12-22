@@ -74,7 +74,7 @@ flowchart TD
 
 *Order of the parts in the live wire, from the module pin map ([docs/page2.png](docs/page2.png)). The main switch and the ELCB break both L and N. Protective earth goes to the metal body of the heater.*
 
-Mains wire is 0.75 mm² or thicker; the 5 V signal wire is 26 AWG. The heater current passes through three devices that can each open it on their own: the relay, the SSR and the thermostat. An SSR usually fails in the closed state, and then the Arduino can no longer turn it off; the relay and the thermostat are there for that case. The thermostat does not depend on the firmware. The assembly guide says to choose one that opens 30 to 50 °C above the temperature you will use: a KSD301-type bimetal thermostat up to 250 °C, or a capillary thermostat for 300 °C and above.
+Mains wire is 0.75 mm² or thicker; the 5 V signal wire is 26 AWG. The heater current passes through three devices that can each open it on their own: the relay, the SSR and the thermostat. An SSR usually fails in the closed state, and then the Arduino can no longer turn it off; the relay and the thermostat are there for that case. The thermostat does not depend on the firmware. The assembly guide says to choose one that opens 30 to 50 °C above the temperature you will use. KSD301-type bimetal thermostats usually go up to 250 °C, so a setpoint above about 200 to 220 °C needs another type, such as a capillary thermostat.
 
 ### Pins
 
@@ -349,7 +349,7 @@ Python and uv are not needed. The steps, what gets installed, command-line optio
 | `heater_log.py`, `heater_log.html` | PC logger |
 | `heater_app.py`, `packaging/`, `build_windows.bat` | Packs the logger as an application (macOS) and an installer (Windows) |
 | `tools/` | Scripts that make the pictures, documents and models; PC simulation |
-| `band_heater_guide.html` | Assembly and operating guide in Korean. Its text is older than firmware v1.4; where it differs, the firmware and the PDF are right |
+| `band_heater_guide.html` | Assembly and operating guide in Korean, matched to firmware v1.4 and schematic rev 1.2. Its wiring and checks have not been tried on the finished controller |
 | `full_pinmap.html` | Pin map as a web page |
 
 ## Limits
